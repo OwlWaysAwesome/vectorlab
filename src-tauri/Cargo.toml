@@ -1,0 +1,42 @@
+[package]
+name = "vectorlab"
+version = "1.0.0"
+default-run = "vectorlab"
+description = "Local professional raster-to-vector reconstruction"
+authors = ["VectorLab"]
+license-file = "../LICENSE"
+edition = "2021"
+rust-version = "1.77.2"
+
+[lib]
+name = "vectorlab_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+base64 = "0.22"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "bmp"] }
+resvg = { version = "0.48.1", default-features = false, features = ["text"] }
+roxmltree = "0.20"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+svgtypes = "0.16.1"
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+vtracer = { version = "0.6.5", default-features = false }
+
+[dev-dependencies]
+tempfile = "3"
+
+[profile.dev]
+incremental = true
+
+[profile.release]
+codegen-units = 1
+lto = "thin"
+opt-level = "s"
+panic = "abort"
+strip = true

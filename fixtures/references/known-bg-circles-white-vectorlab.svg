@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <rect id="known-background" x="0" y="0" width="128" height="128" fill="#ffffff"/>
+  <circle id="pretrace-layer-b" cx="48.077" cy="64" r="34.359" fill="#f12f4f" fill-opacity="0.494"/>
+  <circle id="pretrace-layer-a" cx="80" cy="64" r="34.316" fill="#2f78e9" fill-opacity="0.494"/>
+</svg>

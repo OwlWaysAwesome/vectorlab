@@ -1,0 +1,79 @@
+{
+  "release": "1.0.0",
+  "status": "READY TO RELEASE",
+  "created_at_utc": "2026-09-04T07:45:00Z",
+  "source_tree_sha256": "98c3e12bc4ec0b09c91332fa8cb6d7d28a3bb695debc18f382101b4c12566c6a",
+  "git_commit": null,
+  "environment": {
+    "os": "macOS 26.6.2 (25G83)",
+    "architecture": "arm64 (Apple Silicon)",
+    "rust": "rustc 1.98.0 (88d9e12ae 2026-08-18)",
+    "cargo": "cargo 1.98.0 (797e8a9bc 2026-08-05)",
+    "node": "v24.11.0",
+    "npm": "11.6.1",
+    "tauri": "2.8.4"
+  },
+  "distribution": {
+    "target_platform": "Apple Silicon macOS (macOS 13.0+)",
+    "signing_status": "adhoc / linker-signed (local / private build)",
+    "notarization_status": "unnotarized (requires Apple Developer ID credentials for public web distribution)",
+    "license_status": "Apache License 2.0 + Commons Clause License Condition v1.0 (Source-Available)"
+  },
+  "artifacts": {
+    "app_bundle": {
+      "path": "src-tauri/target/release/bundle/macos/VectorLab.app",
+      "executable": "Contents/MacOS/vectorlab",
+      "executable_sha256": "c133ec6f08aacb52cf311edd35e10c69c1683f8bc2b35e916bfba313d37beec1",
+      "tar_archive_sha256": "3c2893f1f9ea5f55786649f128f04a943ccca522c1fa82adce8ef05ff037afc6",
+      "size_bytes": 12582912,
+      "size_human": "12 MB"
+    },
+    "dmg_installer": {
+      "path": "src-tauri/target/release/bundle/dmg/VectorLab_1.0.0_aarch64.dmg",
+      "file_sha256": "951061c15f041130334325fe67de11c26e9dc64637321ba043d44e2b3094fa62",
+      "size_bytes": 4831232,
+      "size_human": "4.6 MB"
+    }
+  },
+  "benchmark_metrics_170_cases": {
+    "evaluated_cases": 170,
+    "evaluated_svgs": 510,
+    "valid_svg_outputs": "510/510",
+    "invalid_svg_outputs": 0,
+    "sentinel_contamination_cases": 0,
+    "topology_regressions": 0,
+    "negative_corruptions": 0,
+    "balanced": {
+      "all_mean_fidelity": 98.1035,
+      "target_mean_fidelity": 98.32486,
+      "dataset_a_16x_median_fidelity": 96.75625,
+      "low_res_32_mean_fidelity": 97.11107,
+      "nodes_median": 49.5,
+      "time_median_ms": 26.029,
+      "time_p75_ms": 176.803,
+      "time_p95_ms": 665.485,
+      "time_max_ms": 1397.288
+    },
+    "max_precision": {
+      "all_mean_fidelity": 98.1105,
+      "target_mean_fidelity": 98.33526,
+      "dataset_a_16x_median_fidelity": 96.75625,
+      "low_res_32_mean_fidelity": 97.13203,
+      "nodes_median": 49.5,
+      "wins_vs_balanced": 21,
+      "ties_vs_balanced": 149,
+      "losses_vs_balanced": 0,
+      "time_median_ms": 33.426,
+      "time_p75_ms": 174.139,
+      "time_p95_ms": 786.446,
+      "time_max_ms": 1429.268
+    }
+  },
+  "tests": {
+    "rust_unit_and_integration_tests": 143,
+    "frontend_vitest_tests": 10,
+    "cargo_fmt_check": "PASS",
+    "cargo_all_targets_check": "PASS",
+    "frontend_production_build": "PASS"
+  }
+}

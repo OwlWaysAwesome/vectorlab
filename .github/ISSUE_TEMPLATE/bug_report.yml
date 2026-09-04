@@ -1,0 +1,68 @@
+name: Bug Report
+description: Report an issue or unexpected behavior in VectorLab
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a bug. Please fill in the details below to help us reproduce and fix it.
+        **Note:** Please do NOT upload private, sensitive, or proprietary images.
+  - type: input
+    id: version
+    attributes:
+      label: VectorLab Version
+      placeholder: "e.g., 1.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: macos_version
+    attributes:
+      label: macOS Version
+      options:
+        - "macOS 15 Sequoia"
+        - "macOS 14 Sonoma"
+        - "macOS 13 Ventura"
+        - "Other / Older"
+    validations:
+      required: true
+  - type: dropdown
+    id: architecture
+    attributes:
+      label: Architecture
+      options:
+        - "Apple Silicon (arm64 - M1/M2/M3/M4)"
+        - "Intel (x86_64)"
+    validations:
+      required: true
+  - type: input
+    id: input_details
+    attributes:
+      label: Input Image Format & Dimensions
+      placeholder: "e.g., PNG 128x128 with transparency"
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Open image ...
+        2. Set mode to Balanced
+        3. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+      placeholder: "Describe what you expected to happen."
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual Behavior / Error
+      placeholder: "Describe what actually happened or paste error messages."
+    validations:
+      required: true

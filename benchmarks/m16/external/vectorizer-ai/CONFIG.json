@@ -1,0 +1,15 @@
+{
+  "status": "not-acquired",
+  "acquisitionDate": null,
+  "interface": null,
+  "outputFormat": "SVG",
+  "processingOptions": "default automatic production settings required",
+  "svgOptions": null,
+  "paletteSettings": null,
+  "groupingSettings": null,
+  "curveSettings": null,
+  "credentialsAvailable": false,
+  "outputsPresent": 0,
+  "outputsMissing": 170,
+  "note": "No legitimate credentials or manually supplied production outputs were available. No scraping, login bypass, purchase, or substitute output was used."
+}

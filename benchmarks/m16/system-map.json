@@ -1,0 +1,6 @@
+{
+  "system-a": "vectorlab-balanced",
+  "system-b": "vectorlab-max-precision",
+  "system-c": "raw-vtracer",
+  "system-d": "vectorizer-ai"
+}

@@ -1,0 +1,46 @@
+{
+  "milestone": 16,
+  "engineFrozen": true,
+  "timestampUtc": "2026-09-03T18:06:00Z",
+  "gitCommit": null,
+  "gitStatusNote": "Workspace is not a Git repository; the complete src-tauri/src tree is frozen by SHA-256 instead.",
+  "engineTreeSha256": "54ab2e6cd6091a0c3e9876e7803c3584b2a3ff8252b96d814c0f3a76fccf54d4",
+  "application": {
+    "name": "VectorLab",
+    "frontendVersion": "0.1.0",
+    "rustCrateVersion": "0.1.0",
+    "tauri": "2.11.5",
+    "vtracer": "0.6.5",
+    "resvg": "0.48.1"
+  },
+  "toolchain": {
+    "rustc": "1.98.0 (88d9e12ae 2026-08-18)",
+    "cargo": "1.98.0 (797e8a9bc 2026-08-05)",
+    "node": "v24.11.0",
+    "npm": "11.6.1"
+  },
+  "machine": {
+    "architecture": "arm64",
+    "os": "macOS 26.6.2 (25G83)",
+    "timezone": "Asia/Kolkata"
+  },
+  "build": "release",
+  "fidelityWeights": {
+    "oklab": 0.55,
+    "alpha": 0.25,
+    "sobel": 0.20
+  },
+  "automaticConfiguration": {
+    "preset": "auto",
+    "colorPrecision": 8,
+    "filterSpeckle": 1,
+    "pathPrecision": 3,
+    "cornerThreshold": 60,
+    "lengthThreshold": 2.0,
+    "spliceThreshold": 45,
+    "hierarchical": true,
+    "background": "auto",
+    "structure": "default",
+    "modes": ["balanced", "maxPrecision"]
+  }
+}

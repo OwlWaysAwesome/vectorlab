@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <rect id="tile" x="16" y="16" width="96" height="96" rx="20" ry="20" fill="#2660c9"/>
+  <circle id="disc" cx="48" cy="48" r="15" fill="#ffffff"/>
+  <polygon id="mark" points="72,88 92,50 108,88" fill="#eb4a52"/>
+</svg>

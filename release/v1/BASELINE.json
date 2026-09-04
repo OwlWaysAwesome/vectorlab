@@ -1,0 +1,45 @@
+{
+  "milestone": 19,
+  "created_at_utc": "2026-09-04T05:22:00Z",
+  "source_tree_sha256": "0c33dad0abe1126426985e8afa620aa0c07ab44058ad28516392fdbf6f3a8701",
+  "environment": {
+    "os": "macOS 26.6.2 (25G83)",
+    "architecture": "arm64 (Apple Silicon)",
+    "rust": "rustc 1.98.0 (88d9e12ae 2026-08-18)",
+    "cargo": "cargo 1.98.0 (797e8a9bc 2026-08-05)",
+    "node": "v24.11.0",
+    "npm": "11.6.1",
+    "tauri": "2.8.4"
+  },
+  "m18_baseline_metrics": {
+    "balanced": {
+      "all_mean_fidelity": 98.10345817324233,
+      "target_mean_fidelity": 98.3248556944154,
+      "dataset_a_16x_median_fidelity": 96.756254538249,
+      "low_res_32_mean_fidelity": 97.11106672438274,
+      "nodes_median": 49.5,
+      "time_median_ms": 26.1926455,
+      "time_p75_ms": 179.37081225000003,
+      "time_p95_ms": 677.3869065499999,
+      "time_max_ms": 1437.1712089999999
+    },
+    "max_precision": {
+      "all_mean_fidelity": 98.11049300700668,
+      "target_mean_fidelity": 98.33525501389315,
+      "dataset_a_16x_median_fidelity": 96.756254538249,
+      "low_res_32_mean_fidelity": 97.13202736882437,
+      "nodes_median": 49.5,
+      "wins_vs_balanced": 21,
+      "ties_vs_balanced": 149,
+      "losses_vs_balanced": 0
+    },
+    "svg_validity": "510/510",
+    "known_sentinel_contamination": 0,
+    "topology_regressions": 0,
+    "negative_corruptions": 0
+  },
+  "test_counts": {
+    "rust_tests": 143,
+    "frontend_tests": 10
+  }
+}

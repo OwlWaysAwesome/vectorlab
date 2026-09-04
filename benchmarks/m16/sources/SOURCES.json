@@ -1,0 +1,18 @@
+{
+  "openIconic": {
+    "repository": "https://github.com/iconic/open-iconic",
+    "revisionPolicy": "Repository state acquired on 2026-09-03; individual input hashes are frozen separately.",
+    "license": "MIT",
+    "use": "40 production raster icon exports across 16, 24, 32, 48, and 64 pixels"
+  },
+  "twemoji": {
+    "repository": "https://github.com/jdecked/twemoji",
+    "license": "CC-BY 4.0",
+    "use": "15 production 72px raster emoji/icon assets"
+  },
+  "openMoji": {
+    "repository": "https://github.com/hfg-gmuend/openmoji",
+    "license": "CC BY-SA 4.0",
+    "use": "15 production 618px raster emoji/illustration assets"
+  }
+}

@@ -1,0 +1,82 @@
+[
+  {
+    "caseId": "B-022",
+    "dataset": "B",
+    "balancedToMax": 0.0,
+    "balancedVsVtracer": 33.45326126803572,
+    "maxVsVtracer": 33.45326126803572,
+    "extraMs": -0.008167000000000035
+  },
+  {
+    "caseId": "B-027",
+    "dataset": "B",
+    "balancedToMax": 0.0,
+    "balancedVsVtracer": 33.31469513208947,
+    "maxVsVtracer": 33.31469513208947,
+    "extraMs": -0.0011660000000000004
+  },
+  {
+    "caseId": "B-032",
+    "dataset": "B",
+    "balancedToMax": 0.0,
+    "balancedVsVtracer": 33.31469513208947,
+    "maxVsVtracer": 33.31469513208947,
+    "extraMs": 0.016874999999999973
+  },
+  {
+    "caseId": "B-006",
+    "dataset": "B",
+    "balancedToMax": 0.5944290660965521,
+    "balancedVsVtracer": 30.93633089251388,
+    "maxVsVtracer": 31.53075995861043,
+    "extraMs": 0.392125
+  },
+  {
+    "caseId": "B-001",
+    "dataset": "B",
+    "balancedToMax": 0.5723517362996233,
+    "balancedVsVtracer": 30.936330892513865,
+    "maxVsVtracer": 31.50868262881349,
+    "extraMs": 0.249209
+  },
+  {
+    "caseId": "B-037",
+    "dataset": "B",
+    "balancedToMax": 0.5564498407737091,
+    "balancedVsVtracer": 28.44993814160655,
+    "maxVsVtracer": 29.00638798238026,
+    "extraMs": 0.8605839999999999
+  },
+  {
+    "caseId": "B-013",
+    "dataset": "B",
+    "balancedToMax": 0.0,
+    "balancedVsVtracer": 7.639616652294066,
+    "maxVsVtracer": 7.639616652294066,
+    "extraMs": 0.23608300000000004
+  },
+  {
+    "caseId": "B-012",
+    "dataset": "B",
+    "balancedToMax": 0.4340640833165992,
+    "balancedVsVtracer": 7.4518820568815585,
+    "maxVsVtracer": 7.885946140198158,
+    "extraMs": 0.5336670000000001
+  },
+  {
+    "caseId": "B-018",
+    "dataset": "B",
+    "balancedToMax": 0.0,
+    "balancedVsVtracer": 7.378354241870326,
+    "maxVsVtracer": 7.378354241870326,
+    "extraMs": 0.16312499999999974
+  },
+  {
+    "caseId": "B-056",
+    "dataset": "B",
+    "balancedToMax": 0.0,
+    "balancedVsVtracer": 7.048156043291073,
+    "maxVsVtracer": 7.048156043291073,
+    "extraMs": 6.064958000000001
+  }
+]

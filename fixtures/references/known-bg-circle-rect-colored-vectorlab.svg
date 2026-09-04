@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <rect id="shape-1" x="0" y="0" width="128" height="128" fill="#12233A"/>
+  <rect id="shape-2" x="0" y="0" width="61" height="70" fill="#2B669D" transform="matrix(1 0 0 1 53 29)"/>
+  <path id="shape-3" d="M0 0 C0 23.1 0 46.2 0 70 C-12.95 70 -21.308 68.128 -30.758 59.371 C-38 51.528 -40.351 42.293 -40.211 31.836 C-39.509 22.393 -34.572 14 -27.625 7.688 C-18.811 0.668 -11.495 0 0 0 Z" fill="#883955" transform="matrix(1 0 0 1 53 29)"/>
+  <path id="shape-4" d="M0 0 C12.309 2.129 21.046 7.639 26.983 18.846 C35.306 39.324 24.512 67.112 0 68 L0 0 Z" fill="#6570AA" transform="matrix(1 0 0 1 53 30)"/>
+</svg>

@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <path id="shape-1" d="M0 0 C42.24 0 84.48 0 128 0 C128 42.24 128 84.48 128 128 C85.76 128 43.52 128 0 128 C0 85.76 0 43.52 0 0 Z" fill="#FFFFFF"/>
+  <path id="shape-2" d="M0 0 C7.92 0 15.84 0 24 0 C24 1.32 24 2.64 24 4 C25.32 4 26.64 4 28 4 C28 15.88 28 27.76 28 40 C26.68 40 25.36 40 24 40 C24 41.32 24 42.64 24 44 C16.08 44 8.16 44 0 44 C0 42.68 0 41.36 0 40 C-1.32 40 -2.64 40 -4 40 C-4 28.12 -4 16.24 -4 4 C-2.68 4 -1.36 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#17243D" transform="matrix(1 0 0 1 52 48)"/>
+  <path id="shape-3" d="M0 0 C6.6 0 13.2 0 20 0 C20 13.2 20 26.4 20 40 C13.4 40 6.8 40 0 40 C0 26.8 0 13.6 0 0 Z" fill="#2457D6" transform="matrix(1 0 0 1 92 44)"/>
+  <path id="shape-4" d="M0 0 C6.6 0 13.2 0 20 0 C20 13.2 20 26.4 20 40 C13.4 40 6.8 40 0 40 C0 26.8 0 13.6 0 0 Z" fill="#2457D6" transform="matrix(1 0 0 1 16 44)"/>
+  <path id="shape-5" d="M0 0 C3.96 0 7.92 0 12 0 C12 1.32 12 2.64 12 4 C13.32 4 14.64 4 16 4 C16 6.64 16 9.28 16 12 C14.68 12 13.36 12 12 12 C12 13.32 12 14.64 12 16 C8.04 16 4.08 16 0 16 C0 14.68 0 13.36 0 12 C-1.32 12 -2.64 12 -4 12 C-4 9.36 -4 6.72 -4 4 C-2.68 4 -1.36 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#ED3C63" transform="matrix(1 0 0 1 88 20)"/>
+  <path id="shape-6" d="M0 0 C3.96 0 7.92 0 12 0 C12 1.32 12 2.64 12 4 C13.32 4 14.64 4 16 4 C16 6.64 16 9.28 16 12 C14.68 12 13.36 12 12 12 C12 13.32 12 14.64 12 16 C8.04 16 4.08 16 0 16 C0 14.68 0 13.36 0 12 C-1.32 12 -2.64 12 -4 12 C-4 9.36 -4 6.72 -4 4 C-2.68 4 -1.36 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#ED3C63" transform="matrix(1 0 0 1 28 20)"/>
+  <path id="shape-7" d="M0 0 C1.32 0 2.64 0 4 0 C4 10.56 4 21.12 4 32 C2.68 32 1.36 32 0 32 C0 21.44 0 10.88 0 0 Z" fill="#91ABEA" transform="matrix(1 0 0 1 112 48)"/>
+  <path id="shape-8" d="M0 0 C1.32 0 2.64 0 4 0 C4 10.56 4 21.12 4 32 C2.68 32 1.36 32 0 32 C0 21.44 0 10.88 0 0 Z" fill="#91ABEA" transform="matrix(1 0 0 1 88 48)"/>
+  <path id="shape-9" d="M0 0 C1.32 0 2.64 0 4 0 C4 10.56 4 21.12 4 32 C2.68 32 1.36 32 0 32 C0 21.44 0 10.88 0 0 Z" fill="#91ABEA" transform="matrix(1 0 0 1 36 48)"/>
+  <path id="shape-10" d="M0 0 C1.32 0 2.64 0 4 0 C4 10.56 4 21.12 4 32 C2.68 32 1.36 32 0 32 C0 21.44 0 10.88 0 0 Z" fill="#91ABEA" transform="matrix(1 0 0 1 12 48)"/>
+  <path id="shape-11" d="M0 0 C7.92 0 15.84 0 24 0 C24 1.32 24 2.64 24 4 C16.08 4 8.16 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#8B919E" transform="matrix(1 0 0 1 52 88)"/>
+  <path id="shape-12" d="M0 0 C2.64 0 5.28 0 8 0 C8 3.96 8 7.92 8 12 C5.36 12 2.72 12 0 12 C0 8.04 0 4.08 0 0 Z" fill="#FFFFFF" transform="matrix(1 0 0 1 60 60)"/>
+  <path id="shape-13" d="M0 0 C2.64 0 5.28 0 8 0 C8 1.32 8 2.64 8 4 C5.36 4 2.72 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#344056" transform="matrix(1 0 0 1 60 72)"/>
+  <path id="shape-14" d="M0 0 C1.32 0 2.64 0 4 0 C4 2.64 4 5.28 4 8 C2.68 8 1.36 8 0 8 C0 5.36 0 2.72 0 0 Z" fill="#515B6E" transform="matrix(1 0 0 1 68 64)"/>
+  <path id="shape-15" d="M0 0 C1.32 0 2.64 0 4 0 C4 2.64 4 5.28 4 8 C2.68 8 1.36 8 0 8 C0 5.36 0 2.72 0 0 Z" fill="#515B6E" transform="matrix(1 0 0 1 56 64)"/>
+  <path id="shape-16" d="M0 0 C2.64 0 5.28 0 8 0 C8 1.32 8 2.64 8 4 C5.36 4 2.72 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#A8ACB6" transform="matrix(1 0 0 1 60 60)"/>
+  <path id="shape-17" d="M0 0 C2.64 0 5.28 0 8 0 C8 1.32 8 2.64 8 4 C5.36 4 2.72 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#FBDAE1" transform="matrix(1 0 0 1 92 36)"/>
+  <path id="shape-18" d="M0 0 C2.64 0 5.28 0 8 0 C8 1.32 8 2.64 8 4 C5.36 4 2.72 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#FBDAE1" transform="matrix(1 0 0 1 32 36)"/>
+  <path id="shape-19" d="M0 0 C1.32 0 2.64 0 4 0 C4 2.64 4 5.28 4 8 C2.68 8 1.36 8 0 8 C0 5.36 0 2.72 0 0 Z" fill="#EF5476" transform="matrix(1 0 0 1 100 24)"/>
+  <path id="shape-20" d="M0 0 C1.32 0 2.64 0 4 0 C4 2.64 4 5.28 4 8 C2.68 8 1.36 8 0 8 C0 5.36 0 2.72 0 0 Z" fill="#EE486C" transform="matrix(1 0 0 1 84 24)"/>
+  <path id="shape-21" d="M0 0 C1.32 0 2.64 0 4 0 C4 2.64 4 5.28 4 8 C2.68 8 1.36 8 0 8 C0 5.36 0 2.72 0 0 Z" fill="#EF5476" transform="matrix(1 0 0 1 40 24)"/>
+  <path id="shape-22" d="M0 0 C1.32 0 2.64 0 4 0 C4 2.64 4 5.28 4 8 C2.68 8 1.36 8 0 8 C0 5.36 0 2.72 0 0 Z" fill="#EE486C" transform="matrix(1 0 0 1 24 24)"/>
+  <path id="shape-23" d="M0 0 C2.64 0 5.28 0 8 0 C8 1.32 8 2.64 8 4 C5.36 4 2.72 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#FBDAE1" transform="matrix(1 0 0 1 92 16)"/>
+  <path id="shape-24" d="M0 0 C2.64 0 5.28 0 8 0 C8 1.32 8 2.64 8 4 C5.36 4 2.72 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#FBDAE1" transform="matrix(1 0 0 1 32 16)"/>
+  <path id="shape-25" d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#A8ACB6" transform="matrix(1 0 0 1 72 88)"/>
+  <path id="shape-26" d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#A8ACB6" transform="matrix(1 0 0 1 52 88)"/>
+  <path id="shape-27" d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#6E7685" transform="matrix(1 0 0 1 76 84)"/>
+  <path id="shape-28" d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#5F6879" transform="matrix(1 0 0 1 48 84)"/>
+  <path id="shape-29" d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#E3EAF9" transform="matrix(1 0 0 1 112 80)"/>
+  <path id="shape-30" d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#3F6CDB" transform="matrix(1 0 0 1 108 80)"/>
+  <path id="shape-31" d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#3F6CDB" transform="matrix(1 0 0 1 92 80)"/>
+  <path id="shape-32" d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#E3EAF9" transform="matrix(1 0 0 1 88 80)"/>
+  <path id="shape-33" d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#E3EAF9" transform="matrix(1 0 0 1 36 80)"/>
+  <path id="shape-34" d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#3F6CDB" transform="matrix(1 0 0 1 32 80)"/>
+  <path id="shape-35" d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#3F6CDB" transform="matrix(1 0 0 1 16 80)"/>
+  <path id="shape-36" d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#E3EAF9" transform="matrix(1 0 0 1 12 80)"/>
+  <path id="shape-37" d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#7D8492" transform="matrix(1 0 0 1 68 64)"/>
+  <path id="shape-38" d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#7D8492" transform="matrix(1 0 0 1 56 64)"/>
+  <path id="shape-39" d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#263249" transform="matrix(1 0 0 1 68 60)"/>
+  <path id="shape-40" d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#263249" transform="matrix(1 0 0 1 56 60)"/>
+  <path id="shape-41" d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#344056" transform="matrix(1 0 0 1 76 52)"/>
+  <path id="shape-42" d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#344056" transform="matrix(1 0 0 1 48 52)"/>
+  <path id="shape-43" d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#C5C8CE" transform="matrix(1 0 0 1 76 48)"/>
+  <path id="shape-44" d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#344056" transform="matrix(1 0 0 1 72 48)"/>
+  <path id="shape-45" d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#344056" transform="matrix(1 0 0 1 52 48)"/>
+  <path id="shape-46" d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#C5C8CE" transform="matrix(1 0 0 1 48 48)"/>
+  <path id="shape-47" d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#E3EAF9" transform="matrix(1 0 0 1 112 44)"/>
+  <path id="shape-48" d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#406CDB" transform="matrix(1 0 0 1 108 44)"/>
+  <path id="shape-49" d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#406CDB" transform="matrix(1 0 0 1 92 44)"/>
+  <path id="shape-50" d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#E3EAF9" transform="matrix(1 0 0 1 88 44)"/>
+  <path id="shape-51" d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#E3EAF9" transform="matrix(1 0 0 1 36 44)"/>
+  <path id="shape-52" d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#406CDB" transform="matrix(1 0 0 1 32 44)"/>
+  <path id="shape-53" d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#406CDB" transform="matrix(1 0 0 1 16 44)"/>
+  <path id="shape-54" d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#E3EAF9" transform="matrix(1 0 0 1 12 44)"/>
+  <path id="shape-55" d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#F69DB1" transform="matrix(1 0 0 1 92 36)"/>
+  <path id="shape-56" d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#FBDAE1" transform="matrix(1 0 0 1 88 36)"/>
+  <path id="shape-57" d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#F69DB1" transform="matrix(1 0 0 1 32 36)"/>
+  <path id="shape-58" d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#FBDAE1" transform="matrix(1 0 0 1 28 36)"/>
+  <path id="shape-59" d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#F8B5C4" transform="matrix(1 0 0 1 100 32)"/>
+  <path id="shape-60" d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#F8B5C4" transform="matrix(1 0 0 1 84 32)"/>
+  <path id="shape-61" d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#F8B5C4" transform="matrix(1 0 0 1 40 32)"/>
+  <path id="shape-62" d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#F8B5C4" transform="matrix(1 0 0 1 24 32)"/>
+  <path id="shape-63" d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#F8B5C4" transform="matrix(1 0 0 1 100 20)"/>
+  <path id="shape-64" d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#F8B5C4" transform="matrix(1 0 0 1 84 20)"/>
+  <path id="shape-65" d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#F8B5C4" transform="matrix(1 0 0 1 40 20)"/>
+  <path id="shape-66" d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#F8B5C4" transform="matrix(1 0 0 1 24 20)"/>
+  <path id="shape-67" d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#F69EB1" transform="matrix(1 0 0 1 92 16)"/>
+  <path id="shape-68" d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#FBDAE1" transform="matrix(1 0 0 1 88 16)"/>
+  <path id="shape-69" d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#F69EB1" transform="matrix(1 0 0 1 32 16)"/>
+  <path id="shape-70" d="M0 0 C1.32 0 2.64 0 4 0 C4 1.32 4 2.64 4 4 C2.68 4 1.36 4 0 4 C0 2.68 0 1.36 0 0 Z" fill="#FBDAE1" transform="matrix(1 0 0 1 28 16)"/>
+</svg>

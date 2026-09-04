@@ -1,0 +1,40 @@
+{
+  "milestone": 18,
+  "recorded_at_utc": "2026-09-04T05:15:00Z",
+  "benchmark_manifest_cases": 170,
+  "baseline_engine_tree_sha256": "be595354041cc73ebfc40d4d0f26ecd4fecb89ba1454de20df984a04b4d2151a",
+  "final_engine_tree_sha256": "0c33dad0abe1126426985e8afa620aa0c07ab44058ad28516392fdbf6f3a8701",
+  "changes": [
+    {
+      "area": "transparent_low_resolution",
+      "summary": "Tolerated degenerate empty paths in scene parser without panicking; route transparent <=32 px monochrome inputs in Preset::Auto to Preset::LineArt (VTracer Bw mode) preserving clean monochrome shape geometry without sentinel-color clustering."
+    },
+    {
+      "area": "sentinel_provenance_and_containment",
+      "summary": "Implemented TransparentTraceEvidence to construct AA-safe stable transparent masks and visible source palettes; replaced blind color filtering with multi-signal provenance validation checking shape-relative transparent support, visible source agreement, and collision-safe preservation of legitimate source colors matching sentinel RGB."
+    },
+    {
+      "area": "full_canvas_and_candidate_gate",
+      "summary": "Added hard full-canvas safety rejecting single retained shapes covering >70% of stable transparent background, and added candidate_preserves_transparency gate rejecting low-res/pretrace candidates with transparent leakage > 15%."
+    }
+  ],
+  "rejected_experiments": [
+    {
+      "area": "global_sentinel_replacement",
+      "summary": "M17 attempted global sentinel replacement and global LineArt-to-Logo routing, which was rejected for corrupting target mean quality and producing invalid outputs."
+    },
+    {
+      "area": "canvas_relative_background_threshold",
+      "summary": "Requiring transparent_support to exceed 30% of the entire canvas transparent area failed on interior holes and small transparent regions (e.g. donut centers in A-006, A-013 and illustration artifacts in B-058); refined to shape-relative coverage (shape_transparent_ratio > 40-50% with low visible support) which correctly eliminates all sentinel scaffolding while preserving legitimate colliding foreground."
+    }
+  ],
+  "final_validation": {
+    "result_rows": 680,
+    "generated_svg_outputs": 510,
+    "valid_svg_outputs": 510,
+    "invalid_svg_outputs": 0,
+    "frontend_tests": "10 passed",
+    "rust_tests": "143 passed",
+    "production_build": "passed"
+  }
+}

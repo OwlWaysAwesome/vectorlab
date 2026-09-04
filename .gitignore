@@ -1,0 +1,60 @@
+# Dependencies and package managers
+node_modules/
+
+# Build outputs and binaries
+dist/
+target/
+**/target/
+*.dmg
+*.app
+*.tar
+*.zip
+*.dylib
+*.so
+*.dll
+*.exe
+
+# Logs and environment
+*.log
+.env
+.env.*
+!.env.example
+
+# OS and IDE files
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+Desktop.ini
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Caches and temporary directories
+.cache/
+.vite/
+coverage/
+tmp/
+temp/
+fixtures/temp/
+**/__pycache__/
+*.pyc
+
+# Local AI agent / IDE state
+.antigravity/
+.gemini/
+.codex/
+.system_generated/
+
+# Benchmark generated outputs and intermediate runs
+benchmarks/m17/
+benchmarks/**/outputs/
+benchmarks/**/difference-maps/
+benchmarks/**/contact-sheets/
+benchmarks/**/baseline/
+benchmarks/**/after-*/
+benchmarks/**/manual-review/
+benchmarks/**/charts/

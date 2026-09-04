@@ -1,0 +1,82 @@
+[
+  {
+    "caseId": "B-036",
+    "dataset": "B",
+    "balancedToMax": 1.0438000098392806,
+    "balancedVsVtracer": 0.0,
+    "maxVsVtracer": 1.0438000098392806,
+    "extraMs": 0.6572500000000001
+  },
+  {
+    "caseId": "B-021",
+    "dataset": "B",
+    "balancedToMax": 0.21669166798537987,
+    "balancedVsVtracer": 0.0,
+    "maxVsVtracer": 0.21669166798537987,
+    "extraMs": 0.665917
+  },
+  {
+    "caseId": "B-026",
+    "dataset": "B",
+    "balancedToMax": 0.20869701108257743,
+    "balancedVsVtracer": 0.0,
+    "maxVsVtracer": 0.20869701108257743,
+    "extraMs": 0.703209
+  },
+  {
+    "caseId": "B-031",
+    "dataset": "B",
+    "balancedToMax": 0.20869704367887465,
+    "balancedVsVtracer": 0.0,
+    "maxVsVtracer": 0.20869704367887465,
+    "extraMs": 0.6697500000000001
+  },
+  {
+    "caseId": "B-016",
+    "dataset": "B",
+    "balancedToMax": 2.942244379990875,
+    "balancedVsVtracer": 0.0,
+    "maxVsVtracer": 2.942244379990875,
+    "extraMs": 0.5335009999999999
+  },
+  {
+    "caseId": "B-011",
+    "dataset": "B",
+    "balancedToMax": 2.809056133619954,
+    "balancedVsVtracer": 0.23927288858092055,
+    "maxVsVtracer": 3.0483290222008748,
+    "extraMs": 0.34545800000000004
+  },
+  {
+    "caseId": "B-007",
+    "dataset": "B",
+    "balancedToMax": 0.0,
+    "balancedVsVtracer": 0.0,
+    "maxVsVtracer": 0.0,
+    "extraMs": 0.010624999999999996
+  },
+  {
+    "caseId": "B-002",
+    "dataset": "B",
+    "balancedToMax": 0.0,
+    "balancedVsVtracer": 0.0,
+    "maxVsVtracer": 0.0,
+    "extraMs": -0.004250000000000087
+  },
+  {
+    "caseId": "B-038",
+    "dataset": "B",
+    "balancedToMax": 0.09490605153963827,
+    "balancedVsVtracer": 0.008497105083463907,
+    "maxVsVtracer": 0.10340315662310218,
+    "extraMs": 4.537292000000001
+  },
+  {
+    "caseId": "B-006",
+    "dataset": "B",
+    "balancedToMax": 0.5944290660965521,
+    "balancedVsVtracer": 30.93633089251388,
+    "maxVsVtracer": 31.53075995861043,
+    "extraMs": 0.392125
+  }
+]

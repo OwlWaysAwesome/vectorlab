@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <rect id="shape-1" x="0" y="0" width="128" height="128" fill="#FFFFFF"/>
+  <polygon id="shape-2" points="0,0 24,0 24,4 28,4 28,40 24,40 24,44 0,44 0,40 -4,40 -4,4 0,4" fill="#17243D" transform="matrix(1 0 0 1 52 48)"/>
+  <rect id="shape-3" x="0" y="0" width="20" height="40" fill="#2457D6" transform="matrix(1 0 0 1 92 44)"/>
+  <rect id="shape-4" x="0" y="0" width="20" height="40" fill="#2457D6" transform="matrix(1 0 0 1 16 44)"/>
+  <polygon id="shape-5" points="0,0 12,0 12,4 16,4 16,12 12,12 12,16 0,16 0,12 -4,12 -4,4 0,4" fill="#ED3C63" transform="matrix(1 0 0 1 88 20)"/>
+  <polygon id="shape-6" points="0,0 12,0 12,4 16,4 16,12 12,12 12,16 0,16 0,12 -4,12 -4,4 0,4" fill="#ED3C63" transform="matrix(1 0 0 1 28 20)"/>
+  <line id="shape-7" x1="2" y1="0" x2="2" y2="32" fill="none" stroke="#91ABEA" stroke-width="4" transform="matrix(1 0 0 1 112 48)"/>
+  <line id="shape-8" x1="2" y1="0" x2="2" y2="32" fill="none" stroke="#91ABEA" stroke-width="4" transform="matrix(1 0 0 1 88 48)"/>
+  <line id="shape-9" x1="2" y1="0" x2="2" y2="32" fill="none" stroke="#91ABEA" stroke-width="4" transform="matrix(1 0 0 1 36 48)"/>
+  <line id="shape-10" x1="2" y1="0" x2="2" y2="32" fill="none" stroke="#91ABEA" stroke-width="4" transform="matrix(1 0 0 1 12 48)"/>
+  <line id="shape-11" x1="0" y1="2" x2="24" y2="2" fill="none" stroke="#8B919E" stroke-width="4" transform="matrix(1 0 0 1 52 88)"/>
+  <rect id="shape-12" x="0" y="0" width="8" height="12" fill="#FFFFFF" transform="matrix(1 0 0 1 60 60)"/>
+  <rect id="shape-13" x="0" y="0" width="8" height="4" fill="#344056" transform="matrix(1 0 0 1 60 72)"/>
+  <rect id="shape-14" x="0" y="0" width="4" height="8" fill="#515B6E" transform="matrix(1 0 0 1 68 64)"/>
+  <rect id="shape-15" x="0" y="0" width="4" height="8" fill="#515B6E" transform="matrix(1 0 0 1 56 64)"/>
+  <rect id="shape-16" x="0" y="0" width="8" height="4" fill="#A8ACB6" transform="matrix(1 0 0 1 60 60)"/>
+  <rect id="shape-17" x="0" y="0" width="8" height="4" fill="#FBDAE1" transform="matrix(1 0 0 1 92 36)"/>
+  <rect id="shape-18" x="0" y="0" width="8" height="4" fill="#FBDAE1" transform="matrix(1 0 0 1 32 36)"/>
+  <rect id="shape-19" x="0" y="0" width="4" height="8" fill="#EF5476" transform="matrix(1 0 0 1 100 24)"/>
+  <rect id="shape-20" x="0" y="0" width="4" height="8" fill="#EE486C" transform="matrix(1 0 0 1 84 24)"/>
+  <rect id="shape-21" x="0" y="0" width="4" height="8" fill="#EF5476" transform="matrix(1 0 0 1 40 24)"/>
+  <rect id="shape-22" x="0" y="0" width="4" height="8" fill="#EE486C" transform="matrix(1 0 0 1 24 24)"/>
+  <rect id="shape-23" x="0" y="0" width="8" height="4" fill="#FBDAE1" transform="matrix(1 0 0 1 92 16)"/>
+  <rect id="shape-24" x="0" y="0" width="8" height="4" fill="#FBDAE1" transform="matrix(1 0 0 1 32 16)"/>
+  <rect id="shape-25" x="0" y="0" width="4" height="4" fill="#A8ACB6" transform="matrix(1 0 0 1 72 88)"/>
+  <rect id="shape-26" x="0" y="0" width="4" height="4" fill="#A8ACB6" transform="matrix(1 0 0 1 52 88)"/>
+  <rect id="shape-27" x="0" y="0" width="4" height="4" fill="#6E7685" transform="matrix(1 0 0 1 76 84)"/>
+  <rect id="shape-28" x="0" y="0" width="4" height="4" fill="#5F6879" transform="matrix(1 0 0 1 48 84)"/>
+  <rect id="shape-29" x="0" y="0" width="4" height="4" fill="#E3EAF9" transform="matrix(1 0 0 1 112 80)"/>
+  <rect id="shape-30" x="0" y="0" width="4" height="4" fill="#3F6CDB" transform="matrix(1 0 0 1 108 80)"/>
+  <rect id="shape-31" x="0" y="0" width="4" height="4" fill="#3F6CDB" transform="matrix(1 0 0 1 92 80)"/>
+  <rect id="shape-32" x="0" y="0" width="4" height="4" fill="#E3EAF9" transform="matrix(1 0 0 1 88 80)"/>
+  <rect id="shape-33" x="0" y="0" width="4" height="4" fill="#E3EAF9" transform="matrix(1 0 0 1 36 80)"/>
+  <rect id="shape-34" x="0" y="0" width="4" height="4" fill="#3F6CDB" transform="matrix(1 0 0 1 32 80)"/>
+  <rect id="shape-35" x="0" y="0" width="4" height="4" fill="#3F6CDB" transform="matrix(1 0 0 1 16 80)"/>
+  <rect id="shape-36" x="0" y="0" width="4" height="4" fill="#E3EAF9" transform="matrix(1 0 0 1 12 80)"/>
+  <rect id="shape-37" x="0" y="0" width="4" height="4" fill="#7D8492" transform="matrix(1 0 0 1 68 64)"/>
+  <rect id="shape-38" x="0" y="0" width="4" height="4" fill="#7D8492" transform="matrix(1 0 0 1 56 64)"/>
+  <rect id="shape-39" x="0" y="0" width="4" height="4" fill="#263249" transform="matrix(1 0 0 1 68 60)"/>
+  <rect id="shape-40" x="0" y="0" width="4" height="4" fill="#263249" transform="matrix(1 0 0 1 56 60)"/>
+  <rect id="shape-41" x="0" y="0" width="4" height="4" fill="#344056" transform="matrix(1 0 0 1 76 52)"/>
+  <rect id="shape-42" x="0" y="0" width="4" height="4" fill="#344056" transform="matrix(1 0 0 1 48 52)"/>
+  <rect id="shape-43" x="0" y="0" width="4" height="4" fill="#C5C8CE" transform="matrix(1 0 0 1 76 48)"/>
+  <rect id="shape-44" x="0" y="0" width="4" height="4" fill="#344056" transform="matrix(1 0 0 1 72 48)"/>
+  <rect id="shape-45" x="0" y="0" width="4" height="4" fill="#344056" transform="matrix(1 0 0 1 52 48)"/>
+  <rect id="shape-46" x="0" y="0" width="4" height="4" fill="#C5C8CE" transform="matrix(1 0 0 1 48 48)"/>
+  <rect id="shape-47" x="0" y="0" width="4" height="4" fill="#E3EAF9" transform="matrix(1 0 0 1 112 44)"/>
+  <rect id="shape-48" x="0" y="0" width="4" height="4" fill="#406CDB" transform="matrix(1 0 0 1 108 44)"/>
+  <rect id="shape-49" x="0" y="0" width="4" height="4" fill="#406CDB" transform="matrix(1 0 0 1 92 44)"/>
+  <rect id="shape-50" x="0" y="0" width="4" height="4" fill="#E3EAF9" transform="matrix(1 0 0 1 88 44)"/>
+  <rect id="shape-51" x="0" y="0" width="4" height="4" fill="#E3EAF9" transform="matrix(1 0 0 1 36 44)"/>
+  <rect id="shape-52" x="0" y="0" width="4" height="4" fill="#406CDB" transform="matrix(1 0 0 1 32 44)"/>
+  <rect id="shape-53" x="0" y="0" width="4" height="4" fill="#406CDB" transform="matrix(1 0 0 1 16 44)"/>
+  <rect id="shape-54" x="0" y="0" width="4" height="4" fill="#E3EAF9" transform="matrix(1 0 0 1 12 44)"/>
+  <rect id="shape-55" x="0" y="0" width="4" height="4" fill="#F69DB1" transform="matrix(1 0 0 1 92 36)"/>
+  <rect id="shape-56" x="0" y="0" width="4" height="4" fill="#FBDAE1" transform="matrix(1 0 0 1 88 36)"/>
+  <rect id="shape-57" x="0" y="0" width="4" height="4" fill="#F69DB1" transform="matrix(1 0 0 1 32 36)"/>
+  <rect id="shape-58" x="0" y="0" width="4" height="4" fill="#FBDAE1" transform="matrix(1 0 0 1 28 36)"/>
+  <rect id="shape-59" x="0" y="0" width="4" height="4" fill="#F8B5C4" transform="matrix(1 0 0 1 100 32)"/>
+  <rect id="shape-60" x="0" y="0" width="4" height="4" fill="#F8B5C4" transform="matrix(1 0 0 1 84 32)"/>
+  <rect id="shape-61" x="0" y="0" width="4" height="4" fill="#F8B5C4" transform="matrix(1 0 0 1 40 32)"/>
+  <rect id="shape-62" x="0" y="0" width="4" height="4" fill="#F8B5C4" transform="matrix(1 0 0 1 24 32)"/>
+  <rect id="shape-63" x="0" y="0" width="4" height="4" fill="#F8B5C4" transform="matrix(1 0 0 1 100 20)"/>
+  <rect id="shape-64" x="0" y="0" width="4" height="4" fill="#F8B5C4" transform="matrix(1 0 0 1 84 20)"/>
+  <rect id="shape-65" x="0" y="0" width="4" height="4" fill="#F8B5C4" transform="matrix(1 0 0 1 40 20)"/>
+  <rect id="shape-66" x="0" y="0" width="4" height="4" fill="#F8B5C4" transform="matrix(1 0 0 1 24 20)"/>
+  <rect id="shape-67" x="0" y="0" width="4" height="4" fill="#F69EB1" transform="matrix(1 0 0 1 92 16)"/>
+  <rect id="shape-68" x="0" y="0" width="4" height="4" fill="#FBDAE1" transform="matrix(1 0 0 1 88 16)"/>
+  <rect id="shape-69" x="0" y="0" width="4" height="4" fill="#F69EB1" transform="matrix(1 0 0 1 32 16)"/>
+  <rect id="shape-70" x="0" y="0" width="4" height="4" fill="#FBDAE1" transform="matrix(1 0 0 1 28 16)"/>
+</svg>

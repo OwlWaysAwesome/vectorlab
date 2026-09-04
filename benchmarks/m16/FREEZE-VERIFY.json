@@ -1,0 +1,12 @@
+{
+  "verifiedAtUtc": "2026-09-03T18:30:32Z",
+  "engineTreeSha256AtFreeze": "54ab2e6cd6091a0c3e9876e7803c3584b2a3ff8252b96d814c0f3a76fccf54d4",
+  "engineTreeSha256AfterEvaluation": "54ab2e6cd6091a0c3e9876e7803c3584b2a3ff8252b96d814c0f3a76fccf54d4",
+  "engineUnchanged": true,
+  "manifestSha256": "a6cb69e2eb32b13ae157e608ea8990733cb9c046c0780ae70dbf7e8c6ddbffb4",
+  "sourceAssetHashesVerified": 70,
+  "internalOutputsValid": 510,
+  "internalOutputsInvalid": 0,
+  "vectorizerAiOutputsPresent": 0,
+  "vectorizerAiOutputsMissing": 170
+}

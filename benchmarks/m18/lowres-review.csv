@@ -1,0 +1,50 @@
+case_id,dataset,category,apparent_resolution,fidelity,nodes,shapes,classification
+A-001-nearest-16-to-128,A,primitive,16,99.16940227667314,21,1,Output perceptually plausible / metric acceptable
+A-002-bilinear-24-to-128,A,primitive,24,95.92432622090423,208,19,Output perceptually plausible / metric acceptable
+A-003-bicubic-32-to-128,A,primitive,32,97.93348193246196,15,2,Output perceptually plausible / metric acceptable
+A-004-nearest-16-to-128,A,primitive,16,96.7484262504303,4,1,Output perceptually plausible / metric acceptable
+A-005-bilinear-24-to-128,A,polygon,24,95.28157479770809,197,19,Output perceptually plausible / metric acceptable
+A-006-bicubic-32-to-128,A,compound-hole,32,95.13702363367362,238,18,Output perceptually plausible / metric acceptable
+A-007-nearest-16-to-128,A,freeform,16,98.12947896631988,45,5,Output perceptually plausible / metric acceptable
+A-008-bilinear-24-to-128,A,freeform,24,95.66984111197104,302,23,Output perceptually plausible / metric acceptable
+A-009-bicubic-32-to-128,A,freeform,32,95.07741882287692,137,10,Output perceptually plausible / metric acceptable
+A-010-nearest-16-to-128,A,compound-hole,16,95.56663312279017,32,9,Output perceptually plausible / metric acceptable
+A-011-bilinear-24-to-128,A,symmetric,24,99.16165567768009,923,76,Output perceptually plausible / metric acceptable
+A-012-bicubic-32-to-128,A,mixed-logo,32,97.21300301062577,346,25,Output perceptually plausible / metric acceptable
+A-013-nearest-16-to-128,A,stroke,16,96.63478480432772,10,1,Output perceptually plausible / metric acceptable
+A-014-bilinear-24-to-128,A,stroke,24,98.44915646158098,8,2,Output perceptually plausible / metric acceptable
+A-015-bicubic-32-to-128,A,stroke,32,92.44971773280051,138,19,Stroke recovery missed or AA/coverage issue
+A-016-nearest-16-to-128,A,transparent,16,90.46907248895192,55,7,Paint/transparency problem
+A-017-bilinear-24-to-128,A,compositing,24,86.6130432413254,241,22,Paint/transparency problem
+A-018-bicubic-32-to-128,A,compositing,32,87.12651550156613,175,15,Paint/transparency problem
+A-019-nearest-16-to-128,A,compositing,16,99.9460894059222,190,37,Output perceptually plausible / metric acceptable
+A-020-bilinear-24-to-128,A,transparent,24,87.98534190188133,8,2,Paint/transparency problem
+A-021-bicubic-32-to-128,A,transparent,32,88.24245967594092,177,17,Paint/transparency problem
+A-022-nearest-16-to-128,A,opaque-background,16,99.94379111671519,154,28,Output perceptually plausible / metric acceptable
+A-023-bilinear-24-to-128,A,low-resolution,24,92.93525767523506,363,31,Freeform/topology recovery missed
+A-024-bicubic-32-to-128,A,low-resolution,32,99.19276740399829,466,67,Output perceptually plausible / metric acceptable
+A-025-nearest-16-to-128,A,flat-logo,16,98.89318418655627,16,6,Output perceptually plausible / metric acceptable
+B-001,B,monochrome-icon,16,99.49568654876487,15,2,Output perceptually plausible / metric acceptable
+B-002,B,monochrome-icon,24,99.71578343373932,15,2,Output perceptually plausible / metric acceptable
+B-003,B,monochrome-icon,32,99.80179658135432,16,2,Output perceptually plausible / metric acceptable
+B-006,B,monochrome-icon,16,99.40052303709558,15,2,Output perceptually plausible / metric acceptable
+B-007,B,monochrome-icon,24,99.528654667534,15,2,Output perceptually plausible / metric acceptable
+B-008,B,monochrome-icon,32,99.5682446400165,16,2,Output perceptually plausible / metric acceptable
+B-011,B,monochrome-icon,16,97.87182954194978,9,1,Output perceptually plausible / metric acceptable
+B-012,B,monochrome-icon,24,97.70909159207942,11,1,Output perceptually plausible / metric acceptable
+B-013,B,monochrome-icon,32,98.33490844102202,9,1,Output perceptually plausible / metric acceptable
+B-016,B,monochrome-icon,16,98.10455088132987,9,1,Output perceptually plausible / metric acceptable
+B-017,B,monochrome-icon,24,97.90487078781726,12,1,Output perceptually plausible / metric acceptable
+B-018,B,monochrome-icon,32,98.50585777941994,8,1,Output perceptually plausible / metric acceptable
+B-021,B,monochrome-icon,16,100.0,8,4,Output perceptually plausible / metric acceptable
+B-022,B,monochrome-icon,24,100.0,8,4,Output perceptually plausible / metric acceptable
+B-023,B,monochrome-icon,32,100.0,8,4,Output perceptually plausible / metric acceptable
+B-026,B,monochrome-icon,16,100.0,8,4,Output perceptually plausible / metric acceptable
+B-027,B,monochrome-icon,24,100.0,8,4,Output perceptually plausible / metric acceptable
+B-028,B,monochrome-icon,32,100.0,8,4,Output perceptually plausible / metric acceptable
+B-031,B,monochrome-icon,16,100.0,8,4,Output perceptually plausible / metric acceptable
+B-032,B,monochrome-icon,24,100.0,8,4,Output perceptually plausible / metric acceptable
+B-033,B,monochrome-icon,32,100.0,8,4,Output perceptually plausible / metric acceptable
+B-036,B,monochrome-icon,16,96.67087079741168,23,5,Output perceptually plausible / metric acceptable
+B-037,B,monochrome-icon,24,97.87862106069056,24,5,Output perceptually plausible / metric acceptable
+B-038,B,monochrome-icon,32,98.05753228361213,21,5,Output perceptually plausible / metric acceptable
