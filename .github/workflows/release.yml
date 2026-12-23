@@ -106,7 +106,7 @@ jobs:
             -DestinationPath "dist-cli/vectorlab-cli-${{ matrix.cli_target }}.zip"
 
       - name: Upload vectorlab-cli artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: vectorlab-cli-${{ matrix.cli_target }}
           path: dist-cli/*
