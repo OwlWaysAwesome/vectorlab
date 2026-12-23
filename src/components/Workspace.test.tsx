@@ -75,4 +75,39 @@ describe("Workspace difference mode", () => {
     render(<Workspace source={source} result={result} isProcessing={false} progressLabel="Working" inspectorMode="nodes" validationPending={false} error={null} onOpen={vi.fn()} onFile={vi.fn()} />);
     expect(screen.getByLabelText("Original and simplified path overlay")).toBeInTheDocument();
   });
+
+  it("renders wireframe and region overlays in Paths and Regions modes", () => {
+    const { rerender } = render(<Workspace source={source} result={result} isProcessing={false} progressLabel="Working" inspectorMode="paths" validationPending={false} error={null} onOpen={vi.fn()} onFile={vi.fn()} />);
+    expect(screen.getByAltText("Vector wireframe paths")).toBeInTheDocument();
+    rerender(<Workspace source={source} result={result} isProcessing={false} progressLabel="Working" inspectorMode="regions" validationPending={false} error={null} onOpen={vi.fn()} onFile={vi.fn()} />);
+    expect(screen.getByAltText("Vector region boundaries")).toBeInTheDocument();
+    expect(screen.getByLabelText("Segmented region bounds overlay")).toBeInTheDocument();
+  });
+
+  it("shows the batch queue strip and export-all button when multiple files are loaded", () => {
+    const onExportAll = vi.fn();
+    const secondSource: SourceImage = { ...source, file: new File([new Uint8Array([2])], "second.png", { type: "image/png" }), url: "blob:second" };
+    render(
+      <Workspace
+        source={source}
+        result={result}
+        isProcessing={false}
+        progressLabel="Working"
+        inspectorMode="artwork"
+        validationPending={false}
+        error={null}
+        onOpen={vi.fn()}
+        onFile={vi.fn()}
+        batchItems={[
+          { id: "1", source, result, status: "done", error: null },
+          { id: "2", source: secondSource, result: null, status: "queued", error: null },
+        ]}
+        activeBatchId="1"
+        onExportAll={onExportAll}
+      />,
+    );
+    expect(screen.getByLabelText("Batch queue")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Export All \(1\/2\)/i }));
+    expect(onExportAll).toHaveBeenCalledTimes(1);
+  });
 });

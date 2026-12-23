@@ -103,14 +103,14 @@ export function Inspector({ options, result, validationPending, onOptionsChange 
       </section>
       <section className="control-section dev-mode-header">
         <label className="toggle-row" title="Toggle detailed diagnostic and internal pipeline data">
-          <span>Developer Diagnostics</span>
+          <span>Pipeline Diagnostics</span>
           <input type="checkbox" checked={devMode} onChange={(e) => setDevMode(e.target.checked)} />
           <i />
         </label>
       </section>
       {devMode && (
         <div className="developer-diagnostics-container">
-      {import.meta.env.DEV && result?.validation && (
+      {result?.validation && (
         <section className="stats-section validation-debug">
           <div className="section-title"><h3>Validation debug</h3>{result.validation.cacheHit && <span className="status-pill">CACHE</span>}</div>
           <dl>
@@ -124,7 +124,7 @@ export function Inspector({ options, result, validationPending, onOptionsChange 
           </dl>
         </section>
       )}
-      {import.meta.env.DEV && result?.semantic && (
+      {result?.semantic && (
         <section className="stats-section semantic-debug">
           <div className="section-title"><h3>Semantic geometry</h3><span className="status-pill">{result.semantic.replacedShapes} REBUILT</span></div>
           <dl>
@@ -144,21 +144,21 @@ export function Inspector({ options, result, validationPending, onOptionsChange 
           </div>
         </section>
       )}
-      {import.meta.env.DEV && result?.structure && (
+      {result?.structure && (
         <section className="stats-section semantic-debug">
           <div className="section-title"><h3>Structural intent</h3><span className="status-pill">{result.structure.relationsAccepted} ACCEPT</span></div>
           <dl><div><dt>Discovery</dt><dd>{result.structure.discoveryTimeMs.toFixed(2)} ms</dd></div><div><dt>Matching</dt><dd>{result.structure.geometryMatchingTimeMs.toFixed(2)} ms</dd></div><div><dt>Joint fitting</dt><dd>{result.structure.jointFittingTimeMs.toFixed(2)} ms</dd></div><div><dt>Raster gates</dt><dd>{result.structure.rasterValidationTimeMs.toFixed(2)} ms</dd></div></dl>
           <div className="semantic-decisions">{result.structure.relations.map((relation, index) => <details key={`${relation.kind}-${index}`}><summary><span>{relation.kind}</span><strong>{relation.accepted ? "ACCEPT" : "RETAIN"}</strong></summary><p>{relation.reason}</p><p>Shapes {relation.memberShapes.join(", ")} · confidence {(relation.confidence * 100).toFixed(1)}% · RMS {relation.geometricError.toFixed(3)} px · raster {relation.rasterDelta >= 0 ? "+" : ""}{relation.rasterDelta.toFixed(4)}</p></details>)}</div>
         </section>
       )}
-      {import.meta.env.DEV && result?.lowResolution && (
+      {result?.lowResolution && (
         <section className="stats-section semantic-debug">
           <div className="section-title"><h3>Low-resolution analysis</h3><span className="status-pill">{result.lowResolution.accepted ? "ACCEPT" : "RETAIN"}</span></div>
           <dl><div><dt>Raster</dt><dd>{result.lowResolution.rasterWidth} × {result.lowResolution.rasterHeight}</dd></div><div><dt>Apparent source</dt><dd>{result.lowResolution.apparentWidth} × {result.lowResolution.apparentHeight}</dd></div><div><dt>Pixel scale</dt><dd>{result.lowResolution.apparentPixelScale}×</dd></div><div><dt>Degradation</dt><dd>{result.lowResolution.degradationClass}</dd></div><div><dt>Confidence</dt><dd>{(result.lowResolution.confidence * 100).toFixed(1)}%</dd></div><div><dt>Fidelity</dt><dd>{result.lowResolution.baselineFidelity.toFixed(3)} → {result.lowResolution.candidateFidelity.toFixed(3)}</dd></div><div><dt>Classification</dt><dd>{result.lowResolution.classificationTimeMs.toFixed(2)} ms</dd></div><div><dt>Grid analysis</dt><dd>{result.lowResolution.sourceGridTimeMs.toFixed(2)} ms</dd></div><div><dt>Edges</dt><dd>{result.lowResolution.edgeExtractionTimeMs.toFixed(2)} ms</dd></div><div><dt>Primitive fitting</dt><dd>{result.lowResolution.primitiveFittingTimeMs.toFixed(2)} ms</dd></div><div><dt>Validation</dt><dd>{result.lowResolution.validationTimeMs.toFixed(2)} ms</dd></div></dl>
           <div className="semantic-decisions"><p>{result.lowResolution.reason}</p>{result.lowResolution.primitives.map((primitive) => <details key={primitive.shapeId}><summary><span>{primitive.shapeId}</span><strong>{primitive.kind}</strong></summary><p>{primitive.observedEdgeSamples} edge samples · coverage {(primitive.coverage * 100).toFixed(1)}% · RMS {primitive.fitRmsPx.toFixed(3)} px · uncertainty ±{primitive.uncertaintyPx.toFixed(3)} px · confidence {(primitive.confidence * 100).toFixed(1)}%</p></details>)}{result.lowResolution.freeforms.map((shape) => <details key={shape.shapeId}><summary><span>{shape.shapeId}</span><strong>{shape.accepted ? "STABILIZED" : "RETAIN"}</strong></summary><p>{shape.reason}</p><p>Topology {shape.components} component / {shape.holes} holes · stability {(shape.featureStability * 100).toFixed(1)}% · corners {shape.cornersProtected} · cusps {shape.cuspsProtected}</p><p>Boundary RMS {shape.boundaryRmsPx.toFixed(3)} px · max {shape.maximumDeviationPx.toFixed(3)} px · nodes {shape.originalNodes} → {shape.stabilizedNodes}</p><p>Simplifier: {shape.simplificationReason || "No eligible path rewrite"}</p><p>Coverage {shape.coverageTimeMs.toFixed(2)} ms · distance {shape.distanceFieldTimeMs.toFixed(2)} ms · contour {shape.contourTimeMs.toFixed(2)} ms · stabilize {shape.contourStabilizationTimeMs.toFixed(2)} ms · raster {shape.maskRasterizationTimeMs.toFixed(2)} ms · trace {shape.geometryTraceTimeMs.toFixed(2)} ms · simplify {shape.simplificationTimeMs.toFixed(2)} ms · persistence {shape.persistenceTimeMs.toFixed(2)} ms</p></details>)}</div>
         </section>
       )}
-      {import.meta.env.DEV && result?.adaptiveRefinement && (
+      {result?.adaptiveRefinement && (
         <section className="stats-section semantic-debug">
           <div className="section-title"><h3>Adaptive refinement</h3><span className="status-pill">{result.adaptiveRefinement.acceptedChanges} ACCEPT</span></div>
           <dl>
@@ -178,7 +178,7 @@ export function Inspector({ options, result, validationPending, onOptionsChange 
           </div>
         </section>
       )}
-      {import.meta.env.DEV && result?.simplification && (
+      {result?.simplification && (
         <section className="stats-section semantic-debug">
           <div className="section-title"><h3>Bézier simplification</h3><span className="status-pill">{result.simplification.pathsSimplified} CLEANED</span></div>
           <dl>
@@ -194,7 +194,7 @@ export function Inspector({ options, result, validationPending, onOptionsChange 
           </div>
         </section>
       )}
-      {import.meta.env.DEV && result?.appearance && (
+      {result?.appearance && (
         <section className="stats-section semantic-debug paint-debug">
           <div className="section-title"><h3>Paint & strokes</h3><span className="status-pill">{result.appearance.strokesReconstructed} STROKES</span></div>
           <dl>
@@ -210,7 +210,7 @@ export function Inspector({ options, result, validationPending, onOptionsChange 
           </div>
         </section>
       )}
-      {import.meta.env.DEV && result?.compositing && (
+      {result?.compositing && (
         <section className="stats-section semantic-debug paint-debug composite-debug">
           <div className="section-title"><h3>Composite layers</h3><span className="status-pill">{result.compositing.groupsReconstructed} GROUPS</span></div>
           <dl>
@@ -225,7 +225,7 @@ export function Inspector({ options, result, validationPending, onOptionsChange 
           </div>
         </section>
       )}
-      {import.meta.env.DEV && result?.pretrace && (
+      {result?.pretrace && (
         <section className="stats-section semantic-debug paint-debug composite-debug">
           <div className="section-title"><h3>Pre-trace layers</h3><span className="status-pill">{result.pretrace.accepted ? "ACCEPT" : "RETAIN"}</span></div>
           <dl>

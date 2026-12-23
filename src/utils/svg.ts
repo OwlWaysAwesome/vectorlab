@@ -28,6 +28,39 @@ export function validateVectorSvg(svg: string): { valid: boolean; reason?: strin
   return { valid: true };
 }
 
+export function bytesToBase64(bytes: Uint8Array): string {
+  const chunkSize = 0x8000;
+  const parts: string[] = [];
+  for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+    const chunk = bytes.subarray(offset, offset + chunkSize);
+    let binary = "";
+    for (let i = 0; i < chunk.length; i++) {
+      binary += String.fromCharCode(chunk[i]);
+    }
+    parts.push(binary);
+  }
+  return btoa(parts.join(""));
+}
+
+function injectSvgStyle(svg: string, css: string): string {
+  const styleTag = `<style>${css}</style>`;
+  return svg.replace(/<svg\b[^>]*>/i, (match) => `${match}${styleTag}`);
+}
+
+export function toWireframeSvg(svg: string): string {
+  return injectSvgStyle(
+    svg,
+    "path,circle,ellipse,rect,polygon,polyline,line{fill:none!important;stroke:#68dfff!important;stroke-width:1.15px!important;stroke-opacity:0.95!important;vector-effect:non-scaling-stroke!important;}",
+  );
+}
+
+export function toRegionsSvg(svg: string): string {
+  return injectSvgStyle(
+    svg,
+    "path,circle,ellipse,rect,polygon,polyline,line{fill-opacity:0.65!important;stroke:#ffd166!important;stroke-width:1.1px!important;stroke-opacity:0.95!important;vector-effect:non-scaling-stroke!important;}",
+  );
+}
+
 export function svgToUrl(svg: string): string {
   return URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
 }

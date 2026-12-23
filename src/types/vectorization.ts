@@ -20,7 +20,8 @@ export interface VectorizationOptions {
 
 export interface VectorizationRequest {
   filename: string;
-  bytes: number[];
+  bytes?: number[];
+  bytesBase64?: string;
   options: VectorizationOptions;
 }
 
@@ -331,9 +332,18 @@ export interface ValidationResult {
 export interface SourceImage {
   file: File;
   url: string;
-  bytes: number[];
+  bytes?: number[];
+  bytesBase64?: string;
   width: number;
   height: number;
+}
+
+export interface BatchItem {
+  id: string;
+  source: SourceImage;
+  result: VectorizationResult | null;
+  status: "queued" | "processing" | "done" | "error";
+  error: string | null;
 }
 
 export const DEFAULT_OPTIONS: VectorizationOptions = {
