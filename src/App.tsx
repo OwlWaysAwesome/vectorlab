@@ -1,17 +1,36 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { open, save } from "@tauri-apps/plugin-dialog";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AboutModal } from "./components/AboutModal";
 import { Inspector } from "./components/Inspector";
 import { ModeRail } from "./components/ModeRail";
 import { TopBar } from "./components/TopBar";
 import { Workspace } from "./components/Workspace";
-import type { BatchItem, InspectorMode, ProcessingMode, SourceImage, VectorizationOptions, VectorizationRequest, VectorizationResult } from "./types/vectorization";
-import { DEFAULT_OPTIONS } from "./types/vectorization";
+import {
+  DEFAULT_OPTIONS,
+  EMPTY_SVG_EDITS,
+  type BatchItem,
+  type ExportFormat,
+  type InspectorMode,
+  type ProcessingMode,
+  type SourceImage,
+  type SvgEdits,
+  type VectorizationOptions,
+  type VectorizationRequest,
+  type VectorizationResult,
+} from "./types/vectorization";
 import { bytesToBase64, downloadSvg, validateVectorSvg } from "./utils/svg";
+import { applySvgEdits, normalizeSvgForFigma } from "./utils/svgEdit";
 
 const ACCEPTED_TYPES = new Set(["image/png", "image/jpeg", "image/webp", "image/bmp"]);
 const SLIDER_DEBOUNCE_MS = 180;
+
+const EXPORT_FILTERS: Record<ExportFormat, { name: string; extensions: string[] }> = {
+  svg: { name: "Scalable Vector Graphics", extensions: ["svg"] },
+  pdf: { name: "Portable Document Format", extensions: ["pdf"] },
+  eps: { name: "Encapsulated PostScript", extensions: ["eps"] },
+  dxf: { name: "AutoCAD DXF", extensions: ["dxf"] },
+};
 
 function readDimensions(url: string): Promise<{ width: number; height: number }> {
   return new Promise((resolve, reject) => {
@@ -73,6 +92,9 @@ export default function App() {
   const [activeBatchId, setActiveBatchId] = useState<string | null>(null);
   const [options, setOptions] = useState<VectorizationOptions>(DEFAULT_OPTIONS);
   const [inspectorMode, setInspectorMode] = useState<InspectorMode>("artwork");
+  const [exportFormat, setExportFormat] = useState<ExportFormat>("svg");
+  const [svgEdits, setSvgEdits] = useState<SvgEdits>(EMPTY_SVG_EDITS);
+  const [editHistory, setEditHistory] = useState<SvgEdits[]>([]);
   const [zoomIndex, setZoomIndex] = useState(1);
   const [isAboutOpen, setIsAboutOpen] = useState(false);
   const [globalError, setGlobalError] = useState<string | null>(null);
@@ -91,6 +113,38 @@ export default function App() {
   const isProcessing = activeItem?.status === "processing" || activeItem?.status === "queued";
   const error = globalError ?? activeItem?.error ?? null;
 
+  const effectiveSvg = useMemo(
+    () => (result ? applySvgEdits(result.svg, svgEdits) : null),
+    [result?.svg, svgEdits],
+  );
+
+  const pushSvgEdits = (next: SvgEdits) => {
+    setEditHistory((prev) => [...prev.slice(-19), svgEdits]);
+    setSvgEdits(next);
+  };
+
+  const undoSvgEdit = () => {
+    setEditHistory((prev) => {
+      if (prev.length === 0) return prev;
+      const previous = prev[prev.length - 1];
+      setSvgEdits(previous);
+      return prev.slice(0, -1);
+    });
+  };
+
+  const resetSvgEdits = () => {
+    setEditHistory([]);
+    setSvgEdits(EMPTY_SVG_EDITS);
+  };
+
+  const toggleShapeHidden = (shapeId: string) => {
+    const exists = svgEdits.hiddenShapeIds.includes(shapeId);
+    const hiddenShapeIds = exists
+      ? svgEdits.hiddenShapeIds.filter((id) => id !== shapeId)
+      : [...svgEdits.hiddenShapeIds, shapeId];
+    pushSvgEdits({ ...svgEdits, hiddenShapeIds });
+  };
+
   useEffect(() => {
     document.documentElement.classList.toggle("tauri", isTauri());
     return () => document.documentElement.classList.remove("tauri");
@@ -102,6 +156,10 @@ export default function App() {
       URL.revokeObjectURL(item.source.url);
     }
   }, []);
+
+  useEffect(() => {
+    resetSvgEdits();
+  }, [activeItem?.id, result?.svg]);
 
   const vectorizeSingleItem = async (
     itemId: string,
@@ -219,24 +277,42 @@ export default function App() {
   };
 
   const copySvg = async () => {
-    if (!result) return;
+    if (!effectiveSvg) return;
     try {
-      await navigator.clipboard.writeText(result.svg);
+      await navigator.clipboard.writeText(normalizeSvgForFigma(effectiveSvg));
     } catch {
       setGlobalError("Failed to copy SVG to clipboard.");
     }
   };
 
-  const exportSvg = async () => {
-    if (!result || !source) return;
-    const validation = validateVectorSvg(result.svg);
+  const exportVector = async () => {
+    if (!effectiveSvg || !source) return;
+    const normalized = normalizeSvgForFigma(effectiveSvg);
+    const validation = validateVectorSvg(normalized);
     if (!validation.valid) { setGlobalError(validation.reason ?? "SVG validation failed"); return; }
-    if (!isTauri()) { downloadSvg(result.svg, source.file.name); return; }
+    if (!isTauri()) {
+      if (exportFormat !== "svg") {
+        setGlobalError(`${exportFormat.toUpperCase()} export requires the local desktop engine.`);
+        return;
+      }
+      downloadSvg(normalized, source.file.name);
+      return;
+    }
+    const filter = EXPORT_FILTERS[exportFormat];
     const path = await save({
-      defaultPath: `${source.file.name.replace(/\.[^.]+$/, "")}.svg`,
-      filters: [{ name: "Scalable Vector Graphics", extensions: ["svg"] }],
+      defaultPath: `${source.file.name.replace(/\.[^.]+$/, "")}.${exportFormat}`,
+      filters: [filter],
     });
-    if (path) await invoke("export_svg", { path, svg: result.svg });
+    if (!path) return;
+    try {
+      if (exportFormat === "svg") {
+        await invoke("export_svg", { path, svg: normalized });
+      } else {
+        await invoke("export_vector", { path, svg: normalized, format: exportFormat });
+      }
+    } catch (cause) {
+      setGlobalError(formatUserError(cause));
+    }
   };
 
   const exportAllSvgs = async () => {
@@ -246,7 +322,8 @@ export default function App() {
     if (ready.length === 0) return;
     if (!isTauri()) {
       for (const item of ready) {
-        downloadSvg(item.result.svg, item.source.file.name);
+        const svgOut = item.id === activeItem?.id && effectiveSvg ? normalizeSvgForFigma(effectiveSvg) : item.result.svg;
+        downloadSvg(svgOut, item.source.file.name);
       }
       return;
     }
@@ -255,7 +332,10 @@ export default function App() {
     try {
       await invoke("export_svg_batch", {
         directory: selected,
-        items: ready.map((item) => ({ filename: item.source.file.name, svg: item.result.svg })),
+        items: ready.map((item) => ({
+          filename: item.source.file.name,
+          svg: item.id === activeItem?.id && effectiveSvg ? normalizeSvgForFigma(effectiveSvg) : item.result.svg,
+        })),
       });
     } catch (cause) {
       setGlobalError(formatUserError(cause));
@@ -284,9 +364,10 @@ export default function App() {
     setBatchItems([]);
     setActiveBatchId(null);
     setGlobalError(null);
+    resetSvgEdits();
   };
 
-  // Keyboard shortcuts (⌘O, ⌘E, ⌘C, ⌘+, ⌘-, ⌘0)
+  // Keyboard shortcuts (⌘O, ⌘E, ⌘C, ⌘Z, ⌘+, ⌘-, ⌘0)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       const isCmdOrCtrl = e.metaKey || e.ctrlKey;
@@ -297,12 +378,15 @@ export default function App() {
         fileInput.current?.click();
       } else if (e.key === "e" || e.key === "E") {
         e.preventDefault();
-        if (result && !isProcessing) void exportSvg();
+        if (effectiveSvg && !isProcessing) void exportVector();
       } else if ((e.key === "c" || e.key === "C") && !window.getSelection()?.toString()) {
-        if (result && !isProcessing) {
+        if (effectiveSvg && !isProcessing) {
           e.preventDefault();
           void copySvg();
         }
+      } else if ((e.key === "z" || e.key === "Z") && !e.shiftKey && editHistory.length > 0) {
+        e.preventDefault();
+        undoSvgEdit();
       } else if (e.key === "=" || e.key === "+") {
         e.preventDefault();
         setZoomIndex((z) => Math.min(4, z + 1));
@@ -317,7 +401,7 @@ export default function App() {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [result, isProcessing, source]);
+  }, [effectiveSvg, isProcessing, source, exportFormat, editHistory.length]);
 
   // Clipboard paste (⌘V / Ctrl+V) for screenshots and copied images
   useEffect(() => {
@@ -377,6 +461,8 @@ export default function App() {
         mode={options.mode}
         hasResult={Boolean(result)}
         isProcessing={isProcessing}
+        exportFormat={exportFormat}
+        onExportFormatChange={setExportFormat}
         onModeChange={setProcessingMode}
         onOpen={() => fileInput.current?.click()}
         onRefine={() => {
@@ -386,7 +472,7 @@ export default function App() {
           runItemNow(activeItem, next);
         }}
         onCopySvg={copySvg}
-        onExport={() => void exportSvg()}
+        onExport={() => void exportVector()}
         onReset={reset}
         onAbout={() => setIsAboutOpen(true)}
       />
@@ -395,6 +481,9 @@ export default function App() {
         <Workspace
           source={source}
           result={result}
+          displaySvg={effectiveSvg}
+          hiddenShapeIds={svgEdits.hiddenShapeIds}
+          onToggleShapeHidden={toggleShapeHidden}
           isProcessing={isProcessing}
           progressLabel={options.mode === "maxPrecision" ? "Refining geometry…" : "Reconstructing vectors…"}
           inspectorMode={inspectorMode}
@@ -419,6 +508,11 @@ export default function App() {
           result={result}
           validationPending={isProcessing}
           onOptionsChange={updateOptions}
+          svgEdits={svgEdits}
+          onSvgEditsChange={pushSvgEdits}
+          canUndoEdit={editHistory.length > 0}
+          onUndoEdit={undoSvgEdit}
+          onResetEdits={resetSvgEdits}
         />
       </div>
       <AboutModal isOpen={isAboutOpen} onClose={() => setIsAboutOpen(false)} />

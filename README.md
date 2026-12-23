@@ -117,17 +117,18 @@ npm run tauri dev
 
 ## Headless CLI (`vectorlab-cli`)
 
-VectorLab includes a standalone CLI binary for single-file and batch folder conversion:
+VectorLab includes a standalone CLI binary for single-file and batch folder conversion to **SVG**, **PDF**, **EPS**, or **DXF**:
 
 ```bash
-# Convert a single image
+# Convert a single image to SVG or PDF
 cargo run --release --manifest-path src-tauri/Cargo.toml --bin vectorlab-cli -- logo.png -o logo.svg
+cargo run --release --manifest-path src-tauri/Cargo.toml --bin vectorlab-cli -- logo.png -o logo.pdf --format pdf
 
 # Batch-convert a folder of icons recursively with JSON output
-cargo run --release --manifest-path src-tauri/Cargo.toml --bin vectorlab-cli -- ./icons --out-dir ./svgs --recursive --mode balanced --json
+cargo run --release --manifest-path src-tauri/Cargo.toml --bin vectorlab-cli -- ./icons --out-dir ./svgs --recursive --format svg --mode balanced --json
 ```
 
-Run `vectorlab-cli --help` for all options (`--mode`, `--preset`, `--background`, `--symmetry`, `--color-precision`, `--overwrite`, `--json`).
+Run `vectorlab-cli --help` for all options (`--format`, `--mode`, `--preset`, `--background`, `--symmetry`, `--color-precision`, `--overwrite`, `--json`).
 
 ---
 

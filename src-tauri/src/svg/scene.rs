@@ -68,29 +68,137 @@ impl Transform {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub struct GradientStop {
+    /// Stop offset in ten-thousandths (0..=10_000 -> 0.0..=1.0).
+    pub offset_bp: u16,
+    pub color: String,
+    /// Stop opacity in ten-thousandths (0..=10_000 -> 0.0..=1.0).
+    pub opacity_bp: u16,
+}
+
+impl GradientStop {
+    pub fn new(offset: f64, color: impl Into<String>, opacity: f64) -> Self {
+        Self {
+            offset_bp: (offset.clamp(0.0, 1.0) * 10_000.0).round() as u16,
+            color: color.into(),
+            opacity_bp: (opacity.clamp(0.0, 1.0) * 10_000.0).round() as u16,
+        }
+    }
+
+    pub fn offset(&self) -> f64 {
+        f64::from(self.offset_bp) / 10_000.0
+    }
+
+    pub fn opacity(&self) -> f64 {
+        f64::from(self.opacity_bp) / 10_000.0
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub struct LinearGradientPaint {
+    pub x1_centi: i32,
+    pub y1_centi: i32,
+    pub x2_centi: i32,
+    pub y2_centi: i32,
+    pub stops: Vec<GradientStop>,
+}
+
+impl LinearGradientPaint {
+    pub fn new(x1: f64, y1: f64, x2: f64, y2: f64, stops: Vec<GradientStop>) -> Self {
+        Self {
+            x1_centi: (x1 * 100.0).round() as i32,
+            y1_centi: (y1 * 100.0).round() as i32,
+            x2_centi: (x2 * 100.0).round() as i32,
+            y2_centi: (y2 * 100.0).round() as i32,
+            stops,
+        }
+    }
+
+    pub fn x1(&self) -> f64 {
+        f64::from(self.x1_centi) / 100.0
+    }
+    pub fn y1(&self) -> f64 {
+        f64::from(self.y1_centi) / 100.0
+    }
+    pub fn x2(&self) -> f64 {
+        f64::from(self.x2_centi) / 100.0
+    }
+    pub fn y2(&self) -> f64 {
+        f64::from(self.y2_centi) / 100.0
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
+pub struct RadialGradientPaint {
+    pub cx_centi: i32,
+    pub cy_centi: i32,
+    pub r_centi: i32,
+    pub stops: Vec<GradientStop>,
+}
+
+impl RadialGradientPaint {
+    pub fn new(cx: f64, cy: f64, r: f64, stops: Vec<GradientStop>) -> Self {
+        Self {
+            cx_centi: (cx * 100.0).round() as i32,
+            cy_centi: (cy * 100.0).round() as i32,
+            r_centi: (r.max(0.01) * 100.0).round() as i32,
+            stops,
+        }
+    }
+
+    pub fn cx(&self) -> f64 {
+        f64::from(self.cx_centi) / 100.0
+    }
+    pub fn cy(&self) -> f64 {
+        f64::from(self.cy_centi) / 100.0
+    }
+    pub fn r(&self) -> f64 {
+        f64::from(self.r_centi) / 100.0
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum Paint {
     None,
     Color(String),
+    LinearGradient(LinearGradientPaint),
+    RadialGradient(RadialGradientPaint),
 }
 
 impl Paint {
-    fn parse(value: &str) -> Result<Self, String> {
+    fn parse_with_defs(value: &str, defs: &BTreeMap<String, Paint>) -> Result<Self, String> {
         let value = value.trim();
         if value.eq_ignore_ascii_case("none") {
             Ok(Self::None)
+        } else if let Some(id) = parse_url_ref(value) {
+            defs.get(id)
+                .cloned()
+                .ok_or_else(|| format!("Unknown SVG paint server reference '#{id}'"))
         } else if value.starts_with("url(") {
-            Err("Paint servers and gradients are not supported by the editable scene yet".into())
+            Err("Unsupported SVG paint server reference".into())
         } else {
             Ok(Self::Color(value.to_owned()))
         }
     }
 
-    fn as_svg(&self) -> &str {
+    pub fn representative_color(&self) -> Option<&str> {
         match self {
-            Self::None => "none",
-            Self::Color(value) => value,
+            Self::None => None,
+            Self::Color(value) => Some(value.as_str()),
+            Self::LinearGradient(grad) => grad
+                .stops
+                .get(grad.stops.len() / 2)
+                .or_else(|| grad.stops.first())
+                .map(|stop| stop.color.as_str()),
+            Self::RadialGradient(grad) => grad.stops.first().map(|stop| stop.color.as_str()),
         }
     }
+}
+
+fn parse_url_ref(value: &str) -> Option<&str> {
+    let inner = value.strip_prefix("url(")?.strip_suffix(')')?.trim();
+    let trimmed = inner.trim_matches('"').trim_matches('\'').trim();
+    trimmed.strip_prefix('#')
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -365,6 +473,7 @@ impl VectorDocument {
             return Err("SVG dimensions must be positive".into());
         }
 
+        let defs = parse_gradient_defs(root, view_box)?;
         let mut shapes = Vec::new();
         let mut next_id = 1usize;
         for child in root.children().filter(|node| node.is_element()) {
@@ -372,6 +481,7 @@ impl VectorDocument {
                 child,
                 Transform::IDENTITY,
                 &StyleState::default(),
+                &defs,
                 &mut shapes,
                 &mut next_id,
             )?;
@@ -391,15 +501,9 @@ impl VectorDocument {
         let mut colors = HashSet::new();
         let mut primitive_types = BTreeMap::new();
         for shape in &self.shapes {
-            if let Paint::Color(color) = &shape.fill.paint {
-                colors.insert(color.to_ascii_lowercase());
-            }
-            if let Some(Stroke {
-                paint: Paint::Color(color),
-                ..
-            }) = &shape.stroke
-            {
-                colors.insert(color.to_ascii_lowercase());
+            collect_paint_colors(&shape.fill.paint, &mut colors);
+            if let Some(stroke) = &shape.stroke {
+                collect_paint_colors(&stroke.paint, &mut colors);
             }
             *primitive_types
                 .entry(shape.geometry.kind().to_owned())
@@ -451,9 +555,34 @@ impl VectorDocument {
         );
         let mut shapes: Vec<&VectorShape> = self.shapes.iter().collect();
         shapes.sort_by_key(|shape| shape.z_index);
+
+        let mut gradient_ids: std::collections::HashMap<Paint, String> =
+            std::collections::HashMap::new();
+        let mut ordered_gradients: Vec<(String, Paint)> = Vec::new();
+        for shape in &shapes {
+            register_gradient_paint(&shape.fill.paint, &mut gradient_ids, &mut ordered_gradients);
+            if let Some(stroke) = &shape.stroke {
+                register_gradient_paint(&stroke.paint, &mut gradient_ids, &mut ordered_gradients);
+            }
+        }
+        if !ordered_gradients.is_empty() {
+            output.push_str(indent);
+            output.push_str("<defs>");
+            output.push_str(newline);
+            for (id, paint) in &ordered_gradients {
+                output.push_str(indent);
+                output.push_str(indent);
+                output.push_str(&serialize_gradient_def(id, paint, options.precision));
+                output.push_str(newline);
+            }
+            output.push_str(indent);
+            output.push_str("</defs>");
+            output.push_str(newline);
+        }
+
         for shape in shapes {
             output.push_str(indent);
-            output.push_str(&serialize_shape(shape, options.precision));
+            output.push_str(&serialize_shape(shape, &gradient_ids, options.precision));
             output.push_str(newline);
         }
         output.push_str("</svg>");
@@ -461,20 +590,192 @@ impl VectorDocument {
     }
 }
 
+fn collect_paint_colors(paint: &Paint, colors: &mut HashSet<String>) {
+    match paint {
+        Paint::None => {}
+        Paint::Color(color) => {
+            colors.insert(color.to_ascii_lowercase());
+        }
+        Paint::LinearGradient(grad) => {
+            for stop in &grad.stops {
+                colors.insert(stop.color.to_ascii_lowercase());
+            }
+        }
+        Paint::RadialGradient(grad) => {
+            for stop in &grad.stops {
+                colors.insert(stop.color.to_ascii_lowercase());
+            }
+        }
+    }
+}
+
+fn register_gradient_paint(
+    paint: &Paint,
+    gradient_ids: &mut std::collections::HashMap<Paint, String>,
+    ordered: &mut Vec<(String, Paint)>,
+) {
+    if matches!(paint, Paint::LinearGradient(_) | Paint::RadialGradient(_))
+        && !gradient_ids.contains_key(paint)
+    {
+        let id = format!("grad-{}", ordered.len() + 1);
+        gradient_ids.insert(paint.clone(), id.clone());
+        ordered.push((id, paint.clone()));
+    }
+}
+
+fn parse_gradient_coord(
+    node: roxmltree::Node<'_, '_>,
+    attr: &str,
+    default: f64,
+    reference_span: f64,
+    user_space: bool,
+) -> Result<f64, String> {
+    let Some(raw) = node.attribute(attr) else {
+        return Ok(default);
+    };
+    let trimmed = raw.trim();
+    if let Some(pct) = trimmed.strip_suffix('%') {
+        let ratio = parse_number(pct)? / 100.0;
+        Ok(ratio * reference_span)
+    } else {
+        let value = parse_number(trimmed)?;
+        if !user_space && value >= 0.0 && value <= 1.0 {
+            Ok(value * reference_span)
+        } else {
+            Ok(value)
+        }
+    }
+}
+
+fn parse_gradient_stops(node: roxmltree::Node<'_, '_>) -> Result<Vec<GradientStop>, String> {
+    let mut stops = Vec::new();
+    for child in node
+        .children()
+        .filter(|child| child.is_element() && child.tag_name().name() == "stop")
+    {
+        let raw_offset = child.attribute("offset").unwrap_or("0").trim();
+        let offset = if let Some(pct) = raw_offset.strip_suffix('%') {
+            parse_number(pct)? / 100.0
+        } else {
+            parse_number(raw_offset)?
+        };
+        let color = property(child, "stop-color")
+            .unwrap_or("#000000")
+            .trim()
+            .to_owned();
+        let opacity = match property(child, "stop-opacity") {
+            Some(val) => parse_unit(val)?,
+            None => 1.0,
+        };
+        stops.push(GradientStop::new(offset, color, opacity));
+    }
+    if stops.is_empty() {
+        return Err("Gradient definition has no <stop> elements".into());
+    }
+    Ok(stops)
+}
+
+fn parse_gradient_defs(
+    root: roxmltree::Node<'_, '_>,
+    view_box: ViewBox,
+) -> Result<BTreeMap<String, Paint>, String> {
+    let mut defs = BTreeMap::new();
+    for node in root.descendants().filter(|node| node.is_element()) {
+        let tag = node.tag_name().name();
+        if tag != "linearGradient" && tag != "radialGradient" {
+            continue;
+        }
+        let Some(id) = node.attribute("id").filter(|id| !id.is_empty()) else {
+            continue;
+        };
+        let user_space = node
+            .attribute("gradientUnits")
+            .map(|u| u.trim() == "userSpaceOnUse")
+            .unwrap_or(false);
+        let stops = parse_gradient_stops(node)?;
+        let paint = if tag == "linearGradient" {
+            let x1 = parse_gradient_coord(node, "x1", 0.0, view_box.width, user_space)?;
+            let y1 = parse_gradient_coord(node, "y1", 0.0, view_box.height, user_space)?;
+            let x2 = parse_gradient_coord(node, "x2", view_box.width, view_box.width, user_space)?;
+            let y2 = parse_gradient_coord(node, "y2", 0.0, view_box.height, user_space)?;
+            Paint::LinearGradient(LinearGradientPaint::new(x1, y1, x2, y2, stops))
+        } else {
+            let span = view_box.width.max(view_box.height);
+            let cx =
+                parse_gradient_coord(node, "cx", view_box.width * 0.5, view_box.width, user_space)?;
+            let cy = parse_gradient_coord(
+                node,
+                "cy",
+                view_box.height * 0.5,
+                view_box.height,
+                user_space,
+            )?;
+            let r = parse_gradient_coord(node, "r", span * 0.5, span, user_space)?;
+            Paint::RadialGradient(RadialGradientPaint::new(cx, cy, r, stops))
+        };
+        defs.insert(id.to_owned(), paint);
+    }
+    Ok(defs)
+}
+
+fn serialize_gradient_def(id: &str, paint: &Paint, precision: usize) -> String {
+    let serialize_stops = |stops: &[GradientStop]| -> String {
+        stops
+            .iter()
+            .map(|stop| {
+                let mut attrs = format!(
+                    "offset=\"{}%\" stop-color=\"{}\"",
+                    number(stop.offset() * 100.0, 2),
+                    escape(&stop.color)
+                );
+                if stop.opacity_bp < 10_000 {
+                    attrs.push_str(&format!(
+                        " stop-opacity=\"{}\"",
+                        number(stop.opacity(), precision)
+                    ));
+                }
+                format!("<stop {attrs}/>")
+            })
+            .collect::<Vec<_>>()
+            .join("")
+    };
+    match paint {
+        Paint::LinearGradient(grad) => format!(
+            "<linearGradient id=\"{}\" gradientUnits=\"userSpaceOnUse\" x1=\"{}\" y1=\"{}\" x2=\"{}\" y2=\"{}\">{}</linearGradient>",
+            escape(id),
+            number(grad.x1(), precision),
+            number(grad.y1(), precision),
+            number(grad.x2(), precision),
+            number(grad.y2(), precision),
+            serialize_stops(&grad.stops)
+        ),
+        Paint::RadialGradient(grad) => format!(
+            "<radialGradient id=\"{}\" gradientUnits=\"userSpaceOnUse\" cx=\"{}\" cy=\"{}\" r=\"{}\">{}</radialGradient>",
+            escape(id),
+            number(grad.cx(), precision),
+            number(grad.cy(), precision),
+            number(grad.r(), precision),
+            serialize_stops(&grad.stops)
+        ),
+        _ => String::new(),
+    }
+}
+
 fn parse_node(
     node: roxmltree::Node<'_, '_>,
     parent_transform: Transform,
     parent_style: &StyleState,
+    defs: &BTreeMap<String, Paint>,
     shapes: &mut Vec<VectorShape>,
     next_id: &mut usize,
 ) -> Result<(), String> {
     let local_transform = parse_transform(node.attribute("transform"))?;
     let transform = parent_transform.then(local_transform);
-    let style = derive_style(node, parent_style)?;
+    let style = derive_style(node, parent_style, defs)?;
     let name = node.tag_name().name();
     if matches!(name, "g" | "svg" | "a") {
         for child in node.children().filter(|child| child.is_element()) {
-            parse_node(child, transform, &style, shapes, next_id)?;
+            parse_node(child, transform, &style, defs, shapes, next_id)?;
         }
         return Ok(());
     }
@@ -571,10 +872,14 @@ fn parse_node(
     Ok(())
 }
 
-fn derive_style(node: roxmltree::Node<'_, '_>, parent: &StyleState) -> Result<StyleState, String> {
+fn derive_style(
+    node: roxmltree::Node<'_, '_>,
+    parent: &StyleState,
+    defs: &BTreeMap<String, Paint>,
+) -> Result<StyleState, String> {
     let mut style = parent.clone();
     if let Some(value) = property(node, "fill") {
-        style.fill.paint = Paint::parse(value)?;
+        style.fill.paint = Paint::parse_with_defs(value, defs)?;
     }
     if let Some(value) = property(node, "fill-opacity") {
         style.fill.opacity = parse_unit(value)?;
@@ -587,7 +892,7 @@ fn derive_style(node: roxmltree::Node<'_, '_>, parent: &StyleState) -> Result<St
         };
     }
     if let Some(value) = property(node, "stroke") {
-        let paint = Paint::parse(value)?;
+        let paint = Paint::parse_with_defs(value, defs)?;
         style.stroke = if paint == Paint::None {
             None
         } else {
@@ -868,7 +1173,25 @@ fn parse_transform(value: Option<&str>) -> Result<Transform, String> {
     Ok(result)
 }
 
-fn serialize_shape(shape: &VectorShape, precision: usize) -> String {
+fn serialize_paint_attr(
+    paint: &Paint,
+    gradient_ids: &std::collections::HashMap<Paint, String>,
+) -> String {
+    match paint {
+        Paint::None => "none".to_owned(),
+        Paint::Color(value) => escape(value),
+        Paint::LinearGradient(_) | Paint::RadialGradient(_) => gradient_ids
+            .get(paint)
+            .map(|id| format!("url(#{})", escape(id)))
+            .unwrap_or_else(|| "none".to_owned()),
+    }
+}
+
+fn serialize_shape(
+    shape: &VectorShape,
+    gradient_ids: &std::collections::HashMap<Paint, String>,
+    precision: usize,
+) -> String {
     let (name, geometry) = match &shape.geometry {
         Geometry::Path(path) => ("path", format!("d=\"{}\"", serialize_path(path, precision))),
         Geometry::Circle { cx, cy, radius } => (
@@ -934,7 +1257,10 @@ fn serialize_shape(shape: &VectorShape, precision: usize) -> String {
     let mut attributes = vec![
         format!("id=\"{}\"", escape(&shape.id)),
         geometry,
-        format!("fill=\"{}\"", escape(shape.fill.paint.as_svg())),
+        format!(
+            "fill=\"{}\"",
+            serialize_paint_attr(&shape.fill.paint, gradient_ids)
+        ),
     ];
     if (shape.fill.opacity - 1.0).abs() > 1e-12 {
         attributes.push(format!(
@@ -946,7 +1272,10 @@ fn serialize_shape(shape: &VectorShape, precision: usize) -> String {
         attributes.push("fill-rule=\"evenodd\"".into());
     }
     if let Some(stroke) = &shape.stroke {
-        attributes.push(format!("stroke=\"{}\"", escape(stroke.paint.as_svg())));
+        attributes.push(format!(
+            "stroke=\"{}\"",
+            serialize_paint_attr(&stroke.paint, gradient_ids)
+        ));
         attributes.push(format!(
             "stroke-width=\"{}\"",
             number(stroke.width, precision)

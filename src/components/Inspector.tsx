@@ -1,7 +1,8 @@
-import { useState } from "react";
-import { ChevronDown, Info } from "lucide-react";
-import type { Preset, SymmetryMode, VectorizationOptions, VectorizationResult } from "../types/vectorization";
+import { useMemo, useState } from "react";
+import { ChevronDown, Eye, EyeOff, Info, RotateCcw, Undo2 } from "lucide-react";
+import { EMPTY_SVG_EDITS, type Preset, type SvgEdits, type SymmetryMode, type VectorizationOptions, type VectorizationResult } from "../types/vectorization";
 import { formatBytes } from "../utils/svg";
+import { extractPalette, hasActiveSvgEdits } from "../utils/svgEdit";
 import { ValidationStatus } from "./ValidationStatus";
 
 interface InspectorProps {
@@ -9,11 +10,24 @@ interface InspectorProps {
   result: VectorizationResult | null;
   validationPending: boolean;
   onOptionsChange: (next: VectorizationOptions) => void;
+  svgEdits?: SvgEdits;
+  onSvgEditsChange?: (next: SvgEdits) => void;
+  canUndoEdit?: boolean;
+  onUndoEdit?: () => void;
+  onResetEdits?: () => void;
 }
 
 const presets: Array<{ value: Preset; label: string }> = [
   { value: "auto", label: "Auto" }, { value: "logo", label: "Logo" }, { value: "illustration", label: "Illustration" },
   { value: "lineArt", label: "Line art" }, { value: "detailed", label: "Detailed" },
+];
+
+const MAX_COLOR_CAPS: Array<{ value: number | null; label: string }> = [
+  { value: null, label: "Auto" },
+  { value: 2, label: "2" },
+  { value: 4, label: "4" },
+  { value: 8, label: "8" },
+  { value: 16, label: "16" },
 ];
 
 function Slider({ label, value, min, max, onChange }: { label: string; value: number; min: number; max: number; onChange: (value: number) => void }) {
@@ -26,10 +40,41 @@ function Slider({ label, value, min, max, onChange }: { label: string; value: nu
   );
 }
 
-export function Inspector({ options, result, validationPending, onOptionsChange }: InspectorProps) {
+export function Inspector({
+  options,
+  result,
+  validationPending,
+  onOptionsChange,
+  svgEdits = EMPTY_SVG_EDITS,
+  onSvgEditsChange,
+  canUndoEdit = false,
+  onUndoEdit,
+  onResetEdits,
+}: InspectorProps) {
   const [devMode, setDevMode] = useState(import.meta.env.MODE === "test");
   const patch = (change: Partial<VectorizationOptions>) => onOptionsChange({ ...options, ...change });
   const primitiveSummary = result ? Object.entries(result.primitiveTypes).map(([kind, count]) => `${count} ${kind}`).join(" · ") : "—";
+  const palette = useMemo(() => (result ? extractPalette(result.svg) : []), [result?.svg]);
+  const editsActive = hasActiveSvgEdits(svgEdits);
+
+  const toggleHideColor = (hex: string) => {
+    if (!onSvgEditsChange) return;
+    const lower = hex.toLowerCase();
+    const exists = svgEdits.hiddenColors.includes(lower);
+    const hiddenColors = exists
+      ? svgEdits.hiddenColors.filter((c) => c !== lower)
+      : [...svgEdits.hiddenColors, lower];
+    onSvgEditsChange({ ...svgEdits, hiddenColors });
+  };
+
+  const recolorSwatch = (fromHex: string, toHex: string) => {
+    if (!onSvgEditsChange) return;
+    onSvgEditsChange({
+      ...svgEdits,
+      colorMap: { ...svgEdits.colorMap, [fromHex.toLowerCase()]: toHex.toLowerCase() },
+    });
+  };
+
   return (
     <aside className="inspector">
       <div className="inspector-header"><span>Vector settings</span><button aria-label="Vector settings help" title="Local reconstruction settings"><Info size={14} /></button></div>
@@ -56,6 +101,69 @@ export function Inspector({ options, result, validationPending, onOptionsChange 
         </div>
         {options.background.mode === "custom" && <input aria-label="Custom background color" type="color" value={options.background.color ?? "#ffffff"} onChange={(e) => patch({ background: { mode: "custom", color: e.target.value } })} />}
       </section>
+      {result && onSvgEditsChange && (
+        <section className="control-section palette-section" aria-label="Palette and cleanup">
+          <div className="section-title">
+            <h3>Palette & cleanup</h3>
+            {editsActive && (
+              <div className="palette-actions">
+                {canUndoEdit && onUndoEdit && (
+                  <button className="palette-action-btn" onClick={onUndoEdit} title="Undo last edit" aria-label="Undo edit"><Undo2 size={12} /></button>
+                )}
+                {onResetEdits && (
+                  <button className="palette-action-btn" onClick={onResetEdits} title="Reset palette and shape edits" aria-label="Reset edits"><RotateCcw size={12} /></button>
+                )}
+              </div>
+            )}
+          </div>
+          <div className="field-label">Max colors</div>
+          <div className="segmented inspector-segmented">
+            {MAX_COLOR_CAPS.map((cap) => (
+              <button
+                key={cap.label}
+                className={svgEdits.maxColors === cap.value ? "active" : ""}
+                onClick={() => onSvgEditsChange({ ...svgEdits, maxColors: cap.value })}
+              >
+                {cap.label}
+              </button>
+            ))}
+          </div>
+          {palette.length > 0 && (
+            <div className="palette-list">
+              {palette.slice(0, 12).map((swatch) => {
+                const currentColor = svgEdits.colorMap[swatch.color] ?? swatch.color;
+                const isHidden = svgEdits.hiddenColors.includes(swatch.color);
+                return (
+                  <div key={swatch.color} className={`palette-row ${isHidden ? "is-hidden" : ""}`}>
+                    <label className="palette-swatch-picker" title={`Recolor ${swatch.color}`}>
+                      <span className="palette-dot" style={{ background: currentColor }} />
+                      <input
+                        type="color"
+                        aria-label={`Recolor ${swatch.color}`}
+                        value={currentColor}
+                        onChange={(e) => recolorSwatch(swatch.color, e.target.value)}
+                      />
+                    </label>
+                    <span className="palette-hex">{currentColor}</span>
+                    <span className="palette-count">{swatch.count}</span>
+                    <button
+                      className="palette-toggle-btn"
+                      aria-label={isHidden ? `Show color ${swatch.color}` : `Hide color ${swatch.color}`}
+                      title={isHidden ? "Restore color" : "Hide shapes with this color"}
+                      onClick={() => toggleHideColor(swatch.color)}
+                    >
+                      {isHidden ? <EyeOff size={12} /> : <Eye size={12} />}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+          {svgEdits.hiddenShapeIds.length > 0 && (
+            <p className="hint">{svgEdits.hiddenShapeIds.length} shape(s) hidden · click in Geometry/Regions to toggle</p>
+          )}
+        </section>
+      )}
       <section className="control-section">
         <h3>Geometry</h3>
         <Slider label="Corner preservation" value={options.cornerThreshold} min={0} max={180} onChange={(value) => patch({ cornerThreshold: value })} />

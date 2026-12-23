@@ -7,6 +7,9 @@ import { ValidationStatus } from "./ValidationStatus";
 interface WorkspaceProps {
   source: SourceImage | null;
   result: VectorizationResult | null;
+  displaySvg?: string | null;
+  hiddenShapeIds?: string[];
+  onToggleShapeHidden?: (shapeId: string) => void;
   isProcessing: boolean;
   progressLabel: string;
   inspectorMode: InspectorMode;
@@ -29,6 +32,9 @@ const ZOOMS = [0.5, 1, 2, 4, 8];
 export function Workspace({
   source,
   result,
+  displaySvg,
+  hiddenShapeIds = [],
+  onToggleShapeHidden,
   isProcessing,
   progressLabel,
   inspectorMode,
@@ -58,13 +64,14 @@ export function Workspace({
   const [isDragging, setIsDragging] = useState(false);
   const [differenceMode, setDifferenceMode] = useState<DifferenceMode>("absolute");
   const stageRef = useRef<HTMLDivElement>(null);
+  const activeSvg = displaySvg ?? result?.svg ?? null;
 
   const vectorUrl = useMemo(() => {
-    if (!result) return null;
-    if (inspectorMode === "paths") return svgToUrl(toWireframeSvg(result.svg));
-    if (inspectorMode === "regions") return svgToUrl(toRegionsSvg(result.svg));
-    return svgToUrl(result.svg);
-  }, [result, inspectorMode]);
+    if (!activeSvg) return null;
+    if (inspectorMode === "paths") return svgToUrl(toWireframeSvg(activeSvg));
+    if (inspectorMode === "regions") return svgToUrl(toRegionsSvg(activeSvg));
+    return svgToUrl(activeSvg);
+  }, [activeSvg, inspectorMode]);
 
   const differenceUrl = useMemo(() => {
     const maps = result?.validation.differenceMaps;
@@ -262,8 +269,23 @@ export function Workspace({
               <div className="geometry-overlay" aria-label="Semantic geometry overlay">
                 {result.semantic.diagnostics.filter((shape) => shape.bounds).map((shape) => {
                   const bounds = shape.bounds!;
-                  const title = `${shape.shapeId}: ${shape.originalGeometry} → ${shape.chosenGeometry}\n${shape.decision}${shape.confidence == null ? "" : `\nConfidence ${(shape.confidence * 100).toFixed(1)}% · RMS ${shape.fitErrorPx?.toFixed(3)} px · nodes ${shape.originalNodes} → ${shape.finalNodes} · local Δ ${shape.localFidelityDelta?.toFixed(4)}%`}`;
-                  return <span key={shape.shapeId} className={`geometry-badge geometry-${shape.chosenGeometry.toLowerCase()} ${shape.reconstructed ? "reconstructed" : ""}`} style={{ left: `${((bounds.x + bounds.width / 2) / result.width) * 100}%`, top: `${((bounds.y + bounds.height / 2) / result.height) * 100}%` }} title={title}>{shape.chosenGeometry}</span>;
+                  const isHidden = hiddenShapeIds.includes(shape.shapeId);
+                  const title = `${shape.shapeId}: ${shape.originalGeometry} → ${shape.chosenGeometry}\n${shape.decision}${shape.confidence == null ? "" : `\nConfidence ${(shape.confidence * 100).toFixed(1)}% · RMS ${shape.fitErrorPx?.toFixed(3)} px · nodes ${shape.originalNodes} → ${shape.finalNodes} · local Δ ${shape.localFidelityDelta?.toFixed(4)}%`}${onToggleShapeHidden ? `\nClick to ${isHidden ? "restore" : "hide"} shape` : ""}`;
+                  return (
+                    <span
+                      key={shape.shapeId}
+                      className={`geometry-badge geometry-${shape.chosenGeometry.toLowerCase()} ${shape.reconstructed ? "reconstructed" : ""} ${isHidden ? "is-hidden-shape" : ""}`}
+                      style={{ left: `${((bounds.x + bounds.width / 2) / result.width) * 100}%`, top: `${((bounds.y + bounds.height / 2) / result.height) * 100}%` }}
+                      title={title}
+                      onClick={(e) => {
+                        if (!onToggleShapeHidden) return;
+                        e.stopPropagation();
+                        onToggleShapeHidden(shape.shapeId);
+                      }}
+                    >
+                      {shape.chosenGeometry}
+                    </span>
+                  );
                 })}
               </div>
             )}

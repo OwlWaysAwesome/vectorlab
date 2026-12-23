@@ -6,7 +6,10 @@ use std::{
 
 use serde::Serialize;
 use vectorlab_lib::{
-    svg::validation::validate_svg,
+    svg::{
+        export::{export_vector_bytes, ExportFormat},
+        validation::validate_svg,
+    },
     vectorization::{
         vectorize, BackgroundMode, BackgroundSelection, Preset, ProcessingMode, StructureSelection,
         SymmetryMode, VectorizationOptions, VectorizationRequest,
@@ -20,6 +23,7 @@ struct CliConfig {
     inputs: Vec<PathBuf>,
     output_file: Option<PathBuf>,
     out_dir: Option<PathBuf>,
+    format: ExportFormat,
     recursive: bool,
     overwrite: bool,
     json: bool,
@@ -32,12 +36,14 @@ struct CliConfig {
 struct ConversionRecord {
     input: String,
     output: String,
+    format: String,
     width: u32,
     height: u32,
     shapes: usize,
     nodes: usize,
     colors: usize,
     svg_bytes: usize,
+    output_bytes: usize,
     raster_fidelity: f64,
     processing_time_ms: u128,
 }
@@ -68,7 +74,7 @@ fn default_options() -> VectorizationOptions {
 }
 
 fn usage() -> &'static str {
-    "VectorLab CLI — local deterministic raster-to-SVG converter
+    "VectorLab CLI — local deterministic raster-to-vector converter
 
 USAGE:
   vectorlab-cli <INPUT>... [-o <FILE> | --out-dir <DIR>] [OPTIONS]
@@ -78,10 +84,11 @@ ARGS:
                               (PNG, JPEG, WebP, BMP)
 
 OPTIONS:
-  -o, --output <FILE>         Output .svg path (single input file only)
-  -d, --out-dir <DIR>         Output directory for converted .svg files
+  -o, --output <FILE>         Output file path (single input file only)
+  -d, --out-dir <DIR>         Output directory for converted vector files
+  -f, --format <FMT>          svg | pdf | eps | dxf [default: svg]
   -r, --recursive             Recurse into subdirectories when given folders
-      --overwrite             Overwrite existing .svg files
+      --overwrite             Overwrite existing output files
       --mode <MODE>           fast | balanced | max-precision [default: balanced]
       --preset <PRESET>       auto | logo | illustration | line-art | detailed [default: auto]
       --background <BG>       auto | transparent | white | black | #RRGGBB [default: auto]
@@ -181,6 +188,7 @@ where
         inputs: Vec::new(),
         output_file: None,
         out_dir: None,
+        format: ExportFormat::Svg,
         recursive: false,
         overwrite: false,
         json: false,
@@ -203,6 +211,12 @@ where
                     .next()
                     .ok_or_else(|| "Missing value for --out-dir".to_string())?;
                 config.out_dir = Some(PathBuf::from(value));
+            }
+            "-f" | "--format" => {
+                let value = iter
+                    .next()
+                    .ok_or_else(|| "Missing value for --format".to_string())?;
+                config.format = ExportFormat::parse(&value)?;
             }
             "-r" | "--recursive" => config.recursive = true,
             "--overwrite" => config.overwrite = true,
@@ -342,35 +356,37 @@ fn resolve_output_path(
     relative: Option<&Path>,
     config: &CliConfig,
 ) -> Result<PathBuf, String> {
+    let ext = config.format.extension();
     if let Some(output_file) = &config.output_file {
         if output_file
             .extension()
-            .and_then(|ext| ext.to_str())
-            .map(|ext| ext.eq_ignore_ascii_case("svg"))
+            .and_then(|value| value.to_str())
+            .map(|value| value.eq_ignore_ascii_case(ext))
             != Some(true)
         {
-            return Err("Output file must end with .svg".into());
+            return Err(format!("Output file must end with .{ext}"));
         }
         return Ok(output_file.clone());
     }
     if let Some(out_dir) = &config.out_dir {
-        let rel_svg = match relative {
-            Some(rel) => rel.with_extension("svg"),
+        let rel_out = match relative {
+            Some(rel) => rel.with_extension(ext),
             None => PathBuf::from(
                 input
                     .file_name()
                     .ok_or_else(|| format!("Invalid input filename: {}", input.display()))?,
             )
-            .with_extension("svg"),
+            .with_extension(ext),
         };
-        return Ok(out_dir.join(rel_svg));
+        return Ok(out_dir.join(rel_out));
     }
-    Ok(input.with_extension("svg"))
+    Ok(input.with_extension(ext))
 }
 
 fn convert_one(
     input: &Path,
     output: &Path,
+    format: ExportFormat,
     overwrite: bool,
     options: &VectorizationOptions,
 ) -> Result<ConversionRecord, String> {
@@ -393,6 +409,7 @@ fn convert_one(
         options: options.clone(),
     })?;
     validate_svg(&result.svg)?;
+    let encoded = export_vector_bytes(&result.svg, format)?;
     if let Some(parent) = output.parent() {
         if !parent.as_os_str().is_empty() {
             fs::create_dir_all(parent).map_err(|error| {
@@ -400,18 +417,20 @@ fn convert_one(
             })?;
         }
     }
-    fs::write(output, &result.svg)
+    fs::write(output, &encoded)
         .map_err(|error| format!("Could not write {}: {error}", output.display()))?;
 
     Ok(ConversionRecord {
         input: input.display().to_string(),
         output: output.display().to_string(),
+        format: format.extension().to_string(),
         width: result.width,
         height: result.height,
         shapes: result.shape_count,
         nodes: result.node_count,
         colors: result.color_count,
         svg_bytes: result.svg_bytes,
+        output_bytes: encoded.len(),
         raster_fidelity: result.validation.raster_fidelity,
         processing_time_ms: result.processing_time_ms,
     })
@@ -453,7 +472,13 @@ fn run(config: CliConfig) -> ExitCode {
                 continue;
             }
         };
-        match convert_one(&input, &output, config.overwrite, &config.options) {
+        match convert_one(
+            &input,
+            &output,
+            config.format,
+            config.overwrite,
+            &config.options,
+        ) {
             Ok(record) => {
                 summary.converted += 1;
                 if !config.json && !config.quiet {
@@ -464,7 +489,7 @@ fn run(config: CliConfig) -> ExitCode {
                         record.raster_fidelity,
                         record.shapes,
                         record.nodes,
-                        record.svg_bytes,
+                        record.output_bytes,
                         record.processing_time_ms
                     );
                 }
@@ -517,7 +542,7 @@ fn main() -> ExitCode {
 
 #[cfg(test)]
 mod tests {
-    use super::{convert_one, default_options, parse_args, ParseOutcome};
+    use super::{convert_one, default_options, parse_args, ExportFormat, ParseOutcome};
     use image::{ImageBuffer, Rgba};
     use tempfile::tempdir;
 
@@ -527,6 +552,8 @@ mod tests {
             "logo.png",
             "--out-dir",
             "./svgs",
+            "--format",
+            "pdf",
             "--mode",
             "max-precision",
             "--preset",
@@ -542,6 +569,7 @@ mod tests {
         match parsed {
             ParseOutcome::Run(config) => {
                 assert_eq!(config.inputs.len(), 1);
+                assert_eq!(config.format, ExportFormat::Pdf);
                 assert!(config.overwrite);
                 assert!(config.json);
                 assert_eq!(config.options.background.color.as_deref(), Some("#112233"));
@@ -559,7 +587,9 @@ mod tests {
     fn converts_synthetic_png_end_to_end() {
         let dir = tempdir().unwrap();
         let input = dir.path().join("square.png");
-        let output = dir.path().join("square.svg");
+        let output_svg = dir.path().join("square.svg");
+        let output_pdf = dir.path().join("square.pdf");
+        let output_dxf = dir.path().join("square.dxf");
 
         let mut img = ImageBuffer::from_pixel(64, 64, Rgba([255_u8, 255, 255, 255]));
         for y in 16..48 {
@@ -569,13 +599,41 @@ mod tests {
         }
         img.save(&input).unwrap();
 
-        let record = convert_one(&input, &output, false, &default_options()).unwrap();
+        let record = convert_one(
+            &input,
+            &output_svg,
+            ExportFormat::Svg,
+            false,
+            &default_options(),
+        )
+        .unwrap();
         assert_eq!(record.width, 64);
         assert_eq!(record.height, 64);
         assert!(record.shapes >= 1);
-        assert!(output.exists());
-        let svg = std::fs::read_to_string(&output).unwrap();
+        let svg = std::fs::read_to_string(&output_svg).unwrap();
         assert!(svg.contains("<svg"));
         assert!(!svg.contains("<image"));
+
+        convert_one(
+            &input,
+            &output_pdf,
+            ExportFormat::Pdf,
+            false,
+            &default_options(),
+        )
+        .unwrap();
+        assert!(std::fs::read(&output_pdf).unwrap().starts_with(b"%PDF-1.4"));
+
+        convert_one(
+            &input,
+            &output_dxf,
+            ExportFormat::Dxf,
+            false,
+            &default_options(),
+        )
+        .unwrap();
+        assert!(std::fs::read_to_string(&output_dxf)
+            .unwrap()
+            .contains("ENTITIES"));
     }
 }
