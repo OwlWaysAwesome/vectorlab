@@ -1,112 +1,111 @@
 # VectorLab
 
-> VectorLab is a local raster-to-vector reconstruction tool for logos, icons, flat graphics, and line art. It converts raster images into clean, editable SVG geometry using deterministic computer vision and computational geometry.
+> Local, deterministic raster-to-vector reconstruction for logos, icons, flat graphics, and line art—available as a cross-platform desktop app, headless CLI, browser WebAssembly demo, and offline Figma plugin.
 
 ---
 
-## What it does
+## Overview
 
-VectorLab converts raster images into clean, production-ready SVG vectors. It runs **100% locally and offline** on your Mac.
+VectorLab converts raster images (PNG, JPEG, WebP, BMP) into clean, editable vector geometry (**SVG, PDF, EPS, DXF**) using deterministic computer vision, contour analysis, Bézier curve fitting, and computational geometry solvers.
 
-VectorLab runs locally on your Mac. Images are processed on-device and no cloud service is required.
+- **100% local and offline**: Runs entirely on-device (native Rust desktop binary, CLI, or in-browser WebAssembly) with zero cloud calls, external APIs, or telemetry.
+- **No generative AI hallucinations**: Recovers genuine geometric primitives, sharp corners, strokes, gradients, and exact topology directly from raster evidence.
+- **Strict vector validation**: Generated SVG output is validated to contain zero embedded raster `<image>` tags, scripts, or unsafe URIs.
 
-Rather than relying on generative AI or simple boundary tracing, VectorLab combines deterministic computer vision, contour analysis, Bézier curve fitting, and computational geometry solvers to recover genuine geometric shapes while preserving topology, sharp corners, and subpixel fidelity.
+Live browser WebAssembly demo (GitHub Pages): **https://owlwaysawesome.github.io/vectorlab/**
 
 ---
 
 ## Features
 
-- **Local/offline processing**: All processing executes on-device without cloud calls, external APIs, or telemetry.
-- **Editable SVG output**: Produces standards-compliant, human-readable vector paths and semantic primitives.
-- **Semantic primitive recovery**: Automatically detects and fits mathematical circles, ellipses, rectangles, and polygons.
-- **Bézier reconstruction**: Smooth, curvature-continuous cubic Bézier fitting with sharp corner angle detection.
-- **Transparency-aware reconstruction**: Full alpha channel support with guaranteed sentinel background removal and zero matte bleed.
-- **Low-resolution icon recovery**: Grid analysis and contour stabilization reconstruct crisp vectors even from 16×16 and 32×32 pixel icons.
-- **Constant-width stroke reconstruction**: Recovers clean stroke geometry and round-cap centerlines with subpixel accuracy.
-- **Structural geometry cleanup**: Discovers and aligns mirror symmetry axes, shared dimensions, and alignment relationships.
-- **Fast / Balanced / Max Precision modes**:
-  - *Fast*: Quick conversion for simple geometric graphics.
-  - *Balanced (Recommended)*: Optimal balance of clean geometry, low node count, and fidelity.
-  - *Max Precision*: Extended candidate search and adaptive refinement for intricate artwork.
-- **Original/vector comparison**: Interactive draggable split-slider comparison and 50%–800% zoom.
-- **Difference view**: In-memory Absolute, Amplified, and Edge difference views to inspect fidelity against the source raster.
-- **No embedded raster output**: Generated SVG documents are strictly validated to ensure zero embedded raster `<image>` tags.
+### Reconstruction Engine
+- **Semantic primitive recovery**: Fits mathematical `<circle>`, `<ellipse>`, `<rect>`, rounded rectangles, and regular polygons directly from raster evidence.
+- **Curvature-continuous Bézier fitting**: Smooth cubic Bézier simplification with sharp corner preservation and topology-safe hole handling.
+- **Linear & radial gradient recovery**: Raster-validated `<linearGradient>` and `<radialGradient>` reconstruction for smooth gradients without stepped banding.
+- **Transparency & alpha safety**: Full alpha-channel reconstruction with non-colliding sentinel separation and zero matte bleed.
+- **Low-resolution icon recovery**: Subpixel grid analysis and contour stabilization for crisp 16×16 and 32×32 icon reconstruction.
+- **Constant-width stroke reconstruction**: Recovers centerline strokes and round/butt end caps with subpixel precision.
+- **Structural refinement**: Detects mirror symmetry, shared radii/dimensions, and alignment axes.
+- **Three quality modes**:
+  - *Fast*: Rapid tracing for clean geometric graphics.
+  - *Balanced (Recommended)*: Optimal node reduction, semantic clarity, and fidelity.
+  - *Max Precision*: Expanded candidate search and iterative adaptive refinement.
+
+### Desktop & Browser Workspace
+- **Interactive inspection overlays**: Draggable split-comparison slider, 50%–800% zoom, **Space + Drag** / Hand tool panning, **Paths** wireframe, **Nodes** anchor/handle overlay, **Regions** bounding overlay, **Geometry** primitive badges, and **Difference** maps (Absolute, Amplified, Edge).
+- **Palette & shape cleanup editor**: Re-color palette swatches, merge similar colors, hide/restore individual shapes by clicking directly on the canvas, with full Undo / Reset support.
+- **Multi-file batch queue**: Drop or select multiple files, preview each result, and batch-export SVGs to a folder.
+- **Clipboard & Figma workflow**: Paste rasters directly (**⌘V / Ctrl+V**) and copy standard or **Figma-ready SVG** (**⌘C / Ctrl+C**).
+- **Multi-format export**: Export **SVG**, **PDF 1.4**, **EPSF-3.0**, and **AutoCAD DXF** directly from the UI, CLI, or WebAssembly engine.
 
 ---
 
-## Supported Platform
+## Supported Platforms & Targets
 
-Currently tested:
-- Apple Silicon Mac (arm64)
-- macOS 13 Ventura or newer
-
----
-
-## Input & Output
+| Target | Platforms / Runtime | Entry Point |
+| :--- | :--- | :--- |
+| **Desktop App** | macOS (Apple Silicon & Intel), Linux, Windows | `npm run tauri dev` / `npx tauri build` |
+| **Headless CLI** | macOS, Linux, Windows (`vectorlab-cli`) | `src-tauri/src/bin/vectorlab-cli.rs` |
+| **Browser WebAssembly** | Any modern browser (100% client-side) | `crates/vectorlab-wasm` + `npm run build:wasm` |
+| **Figma Plugin** | Figma Desktop (`networkAccess: none`) | [`plugins/figma/`](plugins/figma/README.md) |
 
 - **Supported Inputs**: PNG, JPEG/JPG, WebP, BMP
-- **Supported Output**: SVG (Scalable Vector Graphics)
+- **Supported Outputs**: SVG, PDF, EPS, DXF
 
----
-
-## V1 Scope
-
-### Works Best For
-- Logos and brand marks
-- Icons and UI glyphs
-- Flat graphics and emblems
-- Monochrome symbols
-- Simple line art and technical badges
-- Constant-width strokes and outlines
-- Transparent vector-like raster assets
-
-### Best Effort
-- Simple flat illustration
-
-### Not Designed For
-- Continuous-tone photographs
-- Painterly artwork or brush strokes
-- Complex multi-stop gradients
-- Blur, depth of field, or drop shadows
-- Noisy organic textures
-- Variable-width calligraphy
+### Ideal Scope
+- **Best for**: Logos, brand marks, UI icons, glyphs, flat graphics, badges, constant-width line art, transparent raster assets, and clean linear/radial gradients.
+- **Best effort**: Simple flat illustrations.
+- **Not designed for**: Continuous-tone photographs, painterly brushwork, complex mesh gradients, blur/drop shadows, noisy organic textures, or variable-width calligraphy.
 
 ---
 
 ## Quick Start
 
 ### Prerequisites
+- **Node.js** 20+ (22 recommended) and **npm** 10+
+- **Rust** stable toolchain (1.77.2+); add `wasm32-unknown-unknown` target for browser/Figma builds
+- **Platform native dependencies**:
+  - **macOS**: Xcode Command Line Tools (`xcode-select --install`)
+  - **Linux (Ubuntu/Debian)**: `libwebkit2gtk-4.1-dev libgtk-3-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev pkg-config`
+  - **Windows**: Microsoft C++ Build Tools and WebView2
 
-- macOS 13 Ventura or newer on Apple Silicon
-- Apple command-line developer tools (`xcode-select --install`)
-- Node.js (v20+ recommended) and npm (v10+ recommended)
-- Rust toolchain (stable 1.77+ recommended, target `aarch64-apple-darwin`)
-
-### Clone & Run
-
+### Run Desktop App
 ```bash
 git clone https://github.com/OwlWaysAwesome/vectorlab.git
 cd vectorlab
-npm install
+npm ci
 npm run tauri dev
 ```
 
+### Run Browser WebAssembly Demo Locally
+```bash
+rustup target add wasm32-unknown-unknown
+cargo install wasm-pack
+npm run build:wasm
+npm run dev
+```
+
+### Use the Headless CLI (`vectorlab-cli`)
+```bash
+# Convert a single image to SVG, PDF, EPS, or DXF
+cargo run --release --manifest-path src-tauri/Cargo.toml --bin vectorlab-cli -- logo.png -o logo.svg
+cargo run --release --manifest-path src-tauri/Cargo.toml --bin vectorlab-cli -- logo.png -o logo.pdf --format pdf
+
+# Batch-convert a directory recursively with JSON summary output
+cargo run --release --manifest-path src-tauri/Cargo.toml --bin vectorlab-cli -- ./icons --out-dir ./svgs --recursive --format svg --mode balanced --json
+```
+
+Run `vectorlab-cli --help` for all options (`--format`, `--mode`, `--preset`, `--background`, `--symmetry`, `--color-precision`, `--overwrite`, `--json`).
+
 ---
 
-## Usage
-
-1. **Open Image(s)**: Drop one or more raster files (PNG, JPEG, WebP, BMP), click **Choose Image(s)**, or paste directly from clipboard (**⌘V / Ctrl+V**).
-2. **Select Mode**: Balanced mode is recommended for general use.
-3. **Inspect & Compare**: Use the split comparison slider, **Paths** wireframe view, **Nodes** handle overlay, **Regions** boundary overlay, **Geometry** primitive badges, or **Difference** view. Hold **Space + drag** (or toggle the Hand tool) to pan zoomed artwork.
-4. **Export**: Export a single SVG, batch-export all queued SVGs to a folder, or copy SVG directly to your clipboard.
-
-### Keyboard Shortcuts
+## Keyboard Shortcuts
 
 | Shortcut | Action |
 | :--- | :--- |
 | **⌘O / Ctrl+O** | Open image(s) |
 | **⌘V / Ctrl+V** | Paste image from clipboard |
-| **⌘E / Ctrl+E** | Export SVG |
+| **⌘E / Ctrl+E** | Export vector |
 | **⌘C / Ctrl+C** | Copy SVG to clipboard |
 | **⌘+ / Ctrl+=** | Zoom in |
 | **⌘- / Ctrl-** | Zoom out |
@@ -115,106 +114,82 @@ npm run tauri dev
 
 ---
 
-## Headless CLI (`vectorlab-cli`)
+## Repository Structure
 
-VectorLab includes a standalone CLI binary for single-file and batch folder conversion to **SVG**, **PDF**, **EPS**, or **DXF**:
-
-```bash
-# Convert a single image to SVG or PDF
-cargo run --release --manifest-path src-tauri/Cargo.toml --bin vectorlab-cli -- logo.png -o logo.svg
-cargo run --release --manifest-path src-tauri/Cargo.toml --bin vectorlab-cli -- logo.png -o logo.pdf --format pdf
-
-# Batch-convert a folder of icons recursively with JSON output
-cargo run --release --manifest-path src-tauri/Cargo.toml --bin vectorlab-cli -- ./icons --out-dir ./svgs --recursive --format svg --mode balanced --json
+```text
+vectorlab/
+├── src/                        # React + TypeScript UI (desktop & browser WASM)
+├── src-tauri/                  # Deterministic Rust reconstruction core, Tauri desktop app, and vectorlab-cli
+├── crates/vectorlab-wasm/      # WebAssembly (wasm-bindgen) wrapper for browser & Figma
+├── plugins/figma/              # Offline Figma plugin (manifest, worker, UI)
+├── docs/                       # Architecture, benchmark methodology, and reproducible visual showcase
+├── benchmarks/                 # 170-case evaluation corpus (m16/m18) and analysis scripts
+├── fixtures/                   # Synthetic unit-test fixtures and reference SVGs
+├── samples/                    # Sample raster assets for quick testing
+├── release/v1/                 # Historical v1.0.0 release metadata, QA, and publication records
+└── .github/workflows/          # CI (macOS + Linux + WASM), GitHub Pages demo, and cross-platform Release
 ```
-
-Run `vectorlab-cli --help` for all options (`--format`, `--mode`, `--preset`, `--background`, `--symmetry`, `--color-precision`, `--overwrite`, `--json`).
-
----
-
-## Production Build
-
-To build the native desktop application (macOS, Windows, or Linux):
-
-```bash
-# Package native desktop installers
-npx tauri build
-```
-
-Tagging a release (`v*.*.*`) triggers [`.github/workflows/release.yml`](.github/workflows/release.yml) to build draft cross-platform desktop installers and `vectorlab-cli` archives.
 
 ---
 
 ## Verification & Testing
 
-VectorLab includes comprehensive test suites across both frontend and backend:
-
 ```bash
-# Frontend test suite (Vitest)
+# Frontend security audit, tests (Vitest), and production build
+npm audit --audit-level=high
 npm test
-
-# Frontend production bundle validation
 npm run build
 
-# Rust unit and integration tests (143 tests)
+# Rust formatting, checks, and tests (native + CLI)
+cargo fmt --check --manifest-path src-tauri/Cargo.toml
+cargo fmt --check --manifest-path crates/vectorlab-wasm/Cargo.toml
+cargo check --all-targets --manifest-path src-tauri/Cargo.toml
 cargo test --manifest-path src-tauri/Cargo.toml
 
-# Rust formatting and target checks
-cargo fmt --check --manifest-path src-tauri/Cargo.toml
-cargo check --all-targets --manifest-path src-tauri/Cargo.toml
+# WebAssembly target & bindings verification
+cargo check --manifest-path src-tauri/Cargo.toml --no-default-features --lib --target wasm32-unknown-unknown
+cargo check --manifest-path crates/vectorlab-wasm/Cargo.toml --target wasm32-unknown-unknown
+cargo test --manifest-path crates/vectorlab-wasm/Cargo.toml
+
+# Benchmark evaluation harness check
+cargo check --manifest-path benchmarks/m16/evaluation/Cargo.toml
 ```
 
 ---
 
-## Internal Evaluation
+## Evaluation & Visual Showcase
 
-VectorLab 1.0.0 was evaluated against an internal 170-case corpus representing icons, logos, low-resolution assets, transparency, and complex geometry:
+VectorLab is verified against an internal 170-case corpus covering icons, logos, low-resolution assets, transparency, and complex geometry (**510 / 510** valid SVGs, **0** embedded raster outputs, **0** sentinel contaminations, **0** Max Precision regressions).
 
-- **170** raster test cases across multiple degradation and resolution profiles
-- **510** evaluated SVG outputs (Fast, Balanced, Max Precision)
-- **510 / 510** valid SVG documents
-- **0** embedded raster outputs
-- **0** known topology regressions
-- **0** sentinel color contaminations
-- **Max Precision**: 0 regressions versus Balanced mode
-
-See [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) for full benchmark methodology and [`docs/SHOWCASE.md`](docs/SHOWCASE.md) for reproducible side-by-side outputs (`VectorLab` vs. raw VTracer + PDF/EPS/DXF byte sizes).
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — Multi-stage deterministic pipeline and module layout
+- [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) — Benchmark corpus methodology and metrics
+- [`docs/SHOWCASE.md`](docs/SHOWCASE.md) — Reproducible side-by-side comparisons (`VectorLab` vs. raw VTracer, plus PDF/EPS/DXF export sizes)
+- [`ROADMAP.md`](ROADMAP.md) — Completed milestones and future research directions
 
 ---
 
-## Browser WebAssembly & Figma Plugin
+## Production Packaging
 
-VectorLab's deterministic Rust engine (`src-tauri`, `--no-default-features`) compiles directly to WebAssembly via [`crates/vectorlab-wasm`](crates/vectorlab-wasm):
+```bash
+npx tauri build
+```
 
-- **Local Browser Demo**: Build locally with `npm run build:wasm && npm run dev` (or deploy via [`.github/workflows/pages.yml`](.github/workflows/pages.yml) to GitHub Pages). Processing still executes 100% locally in-browser with zero network calls.
-- **Offline Figma Plugin**: Ready-to-load plugin in [`plugins/figma/`](plugins/figma/README.md) (`networkAccess.allowedDomains: ["none"]`) that vectorizes selected Figma layers or dropped images and inserts clean editable SVG nodes straight onto the canvas.
-
----
-
-## Architecture
-
-For an overview of the deterministic reconstruction pipeline, see [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+Tagging a release (`v*.*.*`) runs [`.github/workflows/release.yml`](.github/workflows/release.yml) to build draft cross-platform desktop installers (macOS arm64/x64, Linux, Windows) and `vectorlab-cli` archives.
 
 ---
 
-## Contributing
+## Contributing & Security
 
-Contributions, bug reports, and feedback are welcome! See [`CONTRIBUTING.md`](CONTRIBUTING.md) for contribution guidelines and testing requirements.
+- Contributions, bug reports, and feedback are welcome—see [`CONTRIBUTING.md`](CONTRIBUTING.md).
+- To report a security vulnerability privately, see [`SECURITY.md`](SECURITY.md).
 
 ---
 
 ## License
 
-VectorLab is source-available under the Apache License 2.0, subject to the Commons Clause License Condition v1.0.
+VectorLab is source-available under the **Apache License 2.0**, subject to the **Commons Clause License Condition v1.0**.
 
-You may use and modify VectorLab for personal, educational, professional, and internal business purposes. Businesses are welcome to use VectorLab.
+- Personal, educational, professional, and internal commercial/company use and modification are allowed.
+- Selling VectorLab itself, or a product/service whose value derives entirely or substantially from VectorLab's functionality, is restricted by the Commons Clause.
 
-The Commons Clause restricts selling VectorLab itself, or a product/service whose value derives entirely or substantially from VectorLab's functionality.
-
-See `LICENSE` for the complete governing terms.
-
-Third-party components retain their respective licenses; see `THIRD_PARTY_NOTICES.md`.
-
-Commercial and company use is allowed. The restriction applies to selling VectorLab itself as defined by the Commons Clause.
-
-The summary above is provided for convenience. The LICENSE file contains the governing terms.
+See [`LICENSE`](LICENSE) for the complete governing terms and [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for third-party dependency licenses.

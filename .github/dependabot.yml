@@ -5,9 +5,28 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
+    groups:
+      vite-ecosystem:
+        patterns:
+          - "vite"
+          - "@vitejs/*"
+          - "vitest"
+      tauri-js:
+        patterns:
+          - "@tauri-apps/*"
 
   - package-ecosystem: "cargo"
     directory: "/src-tauri"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    groups:
+      tauri-rust:
+        patterns:
+          - "tauri*"
+
+  - package-ecosystem: "cargo"
+    directory: "/crates/vectorlab-wasm"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
