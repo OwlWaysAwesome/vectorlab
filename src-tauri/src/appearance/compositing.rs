@@ -5,10 +5,11 @@
 //! matches the SVG/resvg behavior covered by the renderer fixture test below;
 //! no linear-light assumption is made for ordinary SVG opacity compositing.
 
+use crate::timing::Instant;
 use std::{
     collections::{BTreeMap, BTreeSet, VecDeque},
     sync::{Arc, Mutex, OnceLock},
-    time::{Duration, Instant},
+    time::Duration,
 };
 
 use serde::Serialize;

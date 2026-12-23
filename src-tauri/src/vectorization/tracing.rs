@@ -1,4 +1,5 @@
-use std::{collections::HashSet, time::Instant};
+use crate::timing::Instant;
+use std::collections::HashSet;
 
 use image::GenericImageView;
 use vtracer::{ColorImage, Config, Hierarchical, Preset as VTracerPreset};

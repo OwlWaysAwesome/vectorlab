@@ -1,3 +1,4 @@
+use crate::timing::Instant;
 mod alpha;
 pub mod compositing;
 pub mod gradient;
@@ -6,7 +7,7 @@ mod stroke;
 use std::{
     collections::VecDeque,
     sync::{Mutex, OnceLock},
-    time::{Duration, Instant},
+    time::Duration,
 };
 
 use serde::Serialize;

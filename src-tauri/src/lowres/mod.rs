@@ -1,4 +1,5 @@
 //! Deterministic preservation of obvious continuous geometry in low-information rasters.
+use crate::timing::Instant;
 use crate::{
     simplify::{simplify_paths, BezierSimplificationConfig},
     svg::scene::{
@@ -9,10 +10,7 @@ use crate::{
     vectorization::{Preset, ProcessingMode},
 };
 use serde::Serialize;
-use std::{
-    collections::{HashMap, VecDeque},
-    time::Instant,
-};
+use std::collections::{HashMap, VecDeque};
 use vtracer::{ColorImage, Config, Hierarchical, Preset as VTracerPreset};
 
 #[derive(Clone, Copy, Debug)]

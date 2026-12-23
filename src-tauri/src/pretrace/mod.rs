@@ -4,12 +4,13 @@
 //! raster signature. Geometry comes from full masks assembled from those proven
 //! regions; paint remains independent and is never delegated to VTracer.
 
+use crate::timing::Instant;
 mod known_background;
 
 use std::{
     collections::{HashMap, VecDeque},
     sync::{Mutex, OnceLock},
-    time::{Duration, Instant},
+    time::Duration,
 };
 
 use serde::Serialize;
