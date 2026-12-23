@@ -16,6 +16,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             commands::vectorize_image,
             commands::export_svg,
+            commands::export_vector,
             commands::export_svg_batch
         ])
         .run(tauri::generate_context!())

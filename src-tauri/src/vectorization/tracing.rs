@@ -331,6 +331,15 @@ pub fn trace(
     } else {
         None
     };
+    if appearance_reconstruction {
+        let _ = crate::appearance::gradient::reconstruct_gradients(
+            &mut document,
+            source_rgba.as_raw(),
+            width,
+            height,
+            &request.options.mode,
+        )?;
+    }
     let serialization_started = Instant::now();
     let svg = document.to_svg(SvgSerializationOptions {
         precision: request.options.path_precision.min(6) as usize,
@@ -686,7 +695,7 @@ fn remove_transparency_background(
     for shape in &document.shapes {
         let shape_color = match &shape.fill.paint {
             Paint::Color(c) => parse_hex_color(c),
-            Paint::None => None,
+            Paint::LinearGradient(_) | Paint::RadialGradient(_) | Paint::None => None,
         };
 
         let is_candidate = match shape_color {

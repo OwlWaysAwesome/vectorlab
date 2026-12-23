@@ -139,6 +139,38 @@ pub(crate) async fn export_svg(path: String, svg: String) -> Result<(), String> 
 }
 
 #[tauri::command]
+pub(crate) async fn export_vector(path: String, svg: String, format: String) -> Result<(), String> {
+    let export_format = crate::svg::export::ExportFormat::parse(&format)?;
+    if svg.len() > MAX_EXPORT_SVG_BYTES {
+        return Err("SVG exceeds the 64 MB export limit".into());
+    }
+    if path.is_empty() || path.contains('\0') {
+        return Err("Invalid export path".into());
+    }
+    let output = Path::new(&path);
+    if !output.is_absolute() {
+        return Err("Export path must be absolute".into());
+    }
+    if output
+        .components()
+        .any(|component| matches!(component, Component::ParentDir))
+    {
+        return Err("Export path cannot contain parent directory traversal".into());
+    }
+    let expected_ext = export_format.extension();
+    if output
+        .extension()
+        .and_then(|value| value.to_str())
+        .map(|value| value.eq_ignore_ascii_case(expected_ext))
+        != Some(true)
+    {
+        return Err(format!("Expected a .{expected_ext} output filename"));
+    }
+    let bytes = crate::svg::export::export_vector_bytes(&svg, export_format)?;
+    fs::write(output, bytes).map_err(|error| format!("Could not write .{expected_ext}: {error}"))
+}
+
+#[tauri::command]
 pub(crate) async fn export_svg_batch(
     directory: String,
     items: Vec<BatchExportItem>,

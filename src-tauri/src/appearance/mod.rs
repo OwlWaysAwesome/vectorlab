@@ -1,5 +1,6 @@
 mod alpha;
 pub mod compositing;
+pub mod gradient;
 mod stroke;
 
 use std::{

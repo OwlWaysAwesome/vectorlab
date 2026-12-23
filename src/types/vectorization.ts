@@ -3,6 +3,26 @@ export type Preset = "auto" | "logo" | "illustration" | "lineArt" | "detailed";
 export type InspectorMode = "artwork" | "paths" | "nodes" | "regions" | "geometry" | "difference";
 export type SymmetryMode = "off" | "conservative" | "strong";
 export type DifferenceMode = "absolute" | "amplified" | "edge";
+export type ExportFormat = "svg" | "pdf" | "eps" | "dxf";
+
+export interface PaletteSwatch {
+  color: string;
+  count: number;
+}
+
+export interface SvgEdits {
+  colorMap: Record<string, string>;
+  hiddenColors: string[];
+  hiddenShapeIds: string[];
+  maxColors: number | null;
+}
+
+export const EMPTY_SVG_EDITS: SvgEdits = {
+  colorMap: {},
+  hiddenColors: [],
+  hiddenShapeIds: [],
+  maxColors: null,
+};
 
 export interface VectorizationOptions {
   mode: ProcessingMode;

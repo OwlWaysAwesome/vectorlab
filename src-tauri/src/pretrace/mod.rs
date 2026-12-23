@@ -1044,6 +1044,7 @@ fn trace_normalized_mask(mask: &[u8], width: u32, height: u32) -> Result<Option<
         .into_iter()
         .filter(|shape| match &shape.fill.paint {
             Paint::Color(color) => !color.eq_ignore_ascii_case("#ffffff"),
+            Paint::LinearGradient(_) | Paint::RadialGradient(_) => true,
             Paint::None => false,
         })
         .max_by_key(|shape| shape.geometry.node_count())
