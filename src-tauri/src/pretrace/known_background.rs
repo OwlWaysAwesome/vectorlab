@@ -1,6 +1,7 @@
+use crate::timing::Instant;
 use std::{
     collections::{HashMap, VecDeque},
-    time::{Duration, Instant},
+    time::Duration,
 };
 
 use serde::Serialize;

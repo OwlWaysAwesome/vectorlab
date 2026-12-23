@@ -6,6 +6,8 @@ dist/
 target/
 **/target/
 src-tauri/gen/schemas/linux-schema.json
+public/wasm/
+plugins/figma/wasm/
 *.dmg
 *.app
 *.tar

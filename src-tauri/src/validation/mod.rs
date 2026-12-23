@@ -2,7 +2,7 @@ mod cache;
 mod metrics;
 mod rasterize;
 
-use std::time::Instant;
+use crate::timing::Instant;
 
 use base64::{engine::general_purpose::STANDARD, Engine};
 use image::{codecs::png::PngEncoder, ExtendedColorType, ImageEncoder};

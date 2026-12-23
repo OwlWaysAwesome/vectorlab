@@ -20,6 +20,7 @@ import {
   type VectorizationResult,
 } from "./types/vectorization";
 import { bytesToBase64, downloadSvg, validateVectorSvg } from "./utils/svg";
+import { downloadVectorBytes, encodeVectorForBrowser, runLocalVectorization } from "./utils/engine";
 import { applySvgEdits, normalizeSvgForFigma } from "./utils/svgEdit";
 
 const ACCEPTED_TYPES = new Set(["image/png", "image/jpeg", "image/webp", "image/bmp"]);
@@ -171,16 +172,13 @@ export default function App() {
       item.id === itemId ? { ...item, status: "processing", error: null } : item
     )));
     try {
-      if (!isTauri()) {
-        throw new Error("The local Rust engine runs inside the VectorLab desktop app. Start it with npm run tauri dev.");
-      }
       const request: VectorizationRequest = {
         filename: image.file.name,
         bytesBase64: image.bytesBase64,
         bytes: image.bytesBase64 ? undefined : image.bytes,
         options: nextOptions,
       };
-      const nextResult = await invoke<VectorizationResult>("vectorize_image", { request });
+      const nextResult = await runLocalVectorization(request);
       const validation = validateVectorSvg(nextResult.svg);
       if (!validation.valid) throw new Error(`Unsafe SVG rejected: ${validation.reason}`);
       if (expectedVersion !== requestVersion.current) return;
@@ -291,11 +289,12 @@ export default function App() {
     const validation = validateVectorSvg(normalized);
     if (!validation.valid) { setGlobalError(validation.reason ?? "SVG validation failed"); return; }
     if (!isTauri()) {
-      if (exportFormat !== "svg") {
-        setGlobalError(`${exportFormat.toUpperCase()} export requires the local desktop engine.`);
-        return;
+      try {
+        const bytes = await encodeVectorForBrowser(normalized, exportFormat);
+        downloadVectorBytes(bytes, source.file.name, exportFormat);
+      } catch (cause) {
+        setGlobalError(formatUserError(cause));
       }
-      downloadSvg(normalized, source.file.name);
       return;
     }
     const filter = EXPORT_FILTERS[exportFormat];

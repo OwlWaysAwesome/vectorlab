@@ -2,8 +2,9 @@
 use std::{
     collections::{BTreeMap, VecDeque},
     sync::{Mutex, OnceLock},
-    time::Instant,
 };
+
+use crate::timing::Instant;
 
 use serde::Serialize;
 use sha2::{Digest, Sha256};

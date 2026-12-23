@@ -1,5 +1,5 @@
 //! Conservative, bounded recovery of design relationships between scene shapes.
-use std::time::Instant;
+use crate::timing::Instant;
 
 use serde::Serialize;
 

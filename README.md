@@ -178,7 +178,16 @@ VectorLab 1.0.0 was evaluated against an internal 170-case corpus representing i
 - **0** sentinel color contaminations
 - **Max Precision**: 0 regressions versus Balanced mode
 
-See [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) for full benchmark methodology and detailed metrics.
+See [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) for full benchmark methodology and [`docs/SHOWCASE.md`](docs/SHOWCASE.md) for reproducible side-by-side outputs (`VectorLab` vs. raw VTracer + PDF/EPS/DXF byte sizes).
+
+---
+
+## Browser WebAssembly & Figma Plugin
+
+VectorLab's deterministic Rust engine (`src-tauri`, `--no-default-features`) compiles directly to WebAssembly via [`crates/vectorlab-wasm`](crates/vectorlab-wasm):
+
+- **Local Browser Demo**: Build locally with `npm run build:wasm && npm run dev` (or deploy via [`.github/workflows/pages.yml`](.github/workflows/pages.yml) to GitHub Pages). Processing still executes 100% locally in-browser with zero network calls.
+- **Offline Figma Plugin**: Ready-to-load plugin in [`plugins/figma/`](plugins/figma/README.md) (`networkAccess.allowedDomains: ["none"]`) that vectorizes selected Figma layers or dropped images and inserts clean editable SVG nodes straight onto the canvas.
 
 ---
 

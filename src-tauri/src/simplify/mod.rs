@@ -1,10 +1,11 @@
+use crate::timing::Instant;
 mod fit;
 pub mod topology;
 
 use std::{
     collections::VecDeque,
     sync::{Mutex, OnceLock},
-    time::{Duration, Instant},
+    time::Duration,
 };
 
 use serde::Serialize;

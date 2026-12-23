@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>VectorLab for Figma</title>
+  <style>
+    :root { color-scheme: dark; font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 14px; background: #1b1d1e; color: #e8e9e9; font-size: 12px; }
+    h1 { margin: 0 0 4px; font-size: 15px; font-weight: 650; }
+    .sub { margin: 0 0 12px; color: #8e9396; font-size: 11px; }
+    .row { display: flex; gap: 8px; margin-bottom: 10px; }
+    button, select { font: inherit; border-radius: 6px; border: 1px solid #393c3e; background: #26292b; color: #e8e9e9; height: 32px; padding: 0 10px; cursor: pointer; }
+    button.primary { background: #87b4ff; border-color: #9fc3ff; color: #0d1a2b; font-weight: 600; flex: 1; }
+    button:disabled { opacity: 0.45; cursor: default; }
+    .drop { border: 1.5px dashed #43484c; border-radius: 8px; padding: 16px; text-align: center; background: #151718; margin-bottom: 10px; cursor: pointer; }
+    .preview { height: 220px; border: 1px solid #333638; border-radius: 8px; background: repeating-conic-gradient(#f3f3f3 0 25%, #dfdfdf 0 50%) 50% / 14px 14px; display: grid; place-items: center; overflow: hidden; margin-bottom: 10px; }
+    .preview img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .meta { color: #9ea4a6; font-size: 11px; margin-bottom: 10px; min-height: 16px; }
+    .err { color: #ff8f8f; font-size: 11px; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <h1>VectorLab</h1>
+  <p class="sub">100% local offline raster → editable SVG via WebAssembly</p>
+  <div class="row">
+    <button id="fromSelection" style="flex:1">Vectorize Selected Layer</button>
+    <select id="mode" aria-label="Processing mode">
+      <option value="fast">Fast</option>
+      <option value="balanced" selected>Balanced</option>
+      <option value="maxPrecision">Max Precision</option>
+    </select>
+  </div>
+  <div id="drop" class="drop">Drop a PNG/JPEG/WebP/BMP here or click to browse</div>
+  <input id="fileInput" type="file" hidden accept=".png,.jpg,.jpeg,.webp,.bmp" />
+  <div id="preview" class="preview"><span style="color:#555">Vector preview</span></div>
+  <div id="meta" class="meta">Ready · zero network requests</div>
+  <div id="err" class="err"></div>
+  <div class="row">
+    <button id="insertBtn" class="primary" disabled>Insert Vector into Figma</button>
+  </div>
+  <script type="module">
+    const errEl = document.getElementById("err");
+    const metaEl = document.getElementById("meta");
+    const previewEl = document.getElementById("preview");
+    const insertBtn = document.getElementById("insertBtn");
+    const modeEl = document.getElementById("mode");
+    let latestSvg = null;
+    let latestName = "VectorLab";
+    let latestShapes = 0;
+    let wasmEngine = null;
+
+    async function getWasm() {
+      if (wasmEngine) return wasmEngine;
+      try {
+        const mod = await import("./wasm/vectorlab_wasm.js");
+        await mod.default("./wasm/vectorlab_wasm_bg.wasm");
+        wasmEngine = mod;
+        return mod;
+      } catch {
+        throw new Error("Build WASM bundle first: run `npm run build:wasm:figma` from repo root.");
+      }
+    }
+
+    function bytesToBase64(bytes) {
+      let binary = "";
+      for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+      return btoa(binary);
+    }
+
+    async function vectorizeBytes(filename, bytes) {
+      errEl.textContent = "";
+      metaEl.textContent = `Reconstructing ${filename}…`;
+      insertBtn.disabled = true;
+      try {
+        const wasm = await getWasm();
+        const request = {
+          filename,
+          bytesBase64: bytesToBase64(bytes),
+          options: {
+            mode: modeEl.value,
+            preset: "auto",
+            colorPrecision: 7,
+            filterSpeckle: 4,
+            pathPrecision: 2,
+            cornerThreshold: 60,
+            lengthThreshold: 4,
+            spliceThreshold: 45,
+            hierarchical: true,
+            background: { mode: "auto", color: null },
+            structure: { symmetry: "conservative", sharedGeometry: true, alignment: true }
+          }
+        };
+        const result = JSON.parse(wasm.vectorize_image_json(JSON.stringify(request)));
+        latestSvg = result.svg;
+        latestName = filename.replace(/\.[^.]+$/, "");
+        latestShapes = result.shapeCount;
+        const blobUrl = URL.createObjectURL(new Blob([result.svg], { type: "image/svg+xml" }));
+        previewEl.innerHTML = `<img alt="Vector preview" src="${blobUrl}" />`;
+        metaEl.textContent = `${result.validation.rasterFidelity.toFixed(2)}% fidelity · ${result.shapeCount} shapes · ${result.nodeCount} nodes`;
+        insertBtn.disabled = false;
+      } catch (e) {
+        errEl.textContent = e instanceof Error ? e.message : String(e);
+        metaEl.textContent = "Vectorization failed";
+      }
+    }
+
+    document.getElementById("fromSelection").onclick = () => {
+      parent.postMessage({ pluginMessage: { type: "export-selection" } }, "*");
+    };
+    const fileInput = document.getElementById("fileInput");
+    const drop = document.getElementById("drop");
+    drop.onclick = () => fileInput.click();
+    drop.ondragover = (e) => e.preventDefault();
+    drop.ondrop = async (e) => {
+      e.preventDefault();
+      const file = e.dataTransfer?.files?.[0];
+      if (file) await vectorizeBytes(file.name, new Uint8Array(await file.arrayBuffer()));
+    };
+    fileInput.onchange = async () => {
+      const file = fileInput.files?.[0];
+      if (file) await vectorizeBytes(file.name, new Uint8Array(await file.arrayBuffer()));
+      fileInput.value = "";
+    };
+    insertBtn.onclick = () => {
+      if (!latestSvg) return;
+      parent.postMessage({ pluginMessage: { type: "insert-svg", svg: latestSvg, name: latestName, shapes: latestShapes } }, "*");
+    };
+    window.onmessage = async (event) => {
+      const msg = event.data?.pluginMessage;
+      if (!msg) return;
+      if (msg.type === "selection-bytes") {
+        await vectorizeBytes(msg.filename, new Uint8Array(msg.bytes));
+      } else if (msg.type === "selection-error" || msg.type === "insert-error") {
+        errEl.textContent = msg.message;
+      }
+    };
+  </script>
+</body>
+</html>
