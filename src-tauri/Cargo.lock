@@ -4475,7 +4475,7 @@ checksum = "f1bddf1187be692e79c5ffeab891132dfb0f236ed36a43c7ed39f1165ee20191"
 name = "vectorlab"
 version = "1.0.0"
 dependencies = [
- "base64 0.22.1",
+ "base64 0.23.1",
  "image 0.25.10",
  "resvg",
  "roxmltree 0.20.0",
