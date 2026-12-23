@@ -5,7 +5,7 @@ node_modules/
 dist/
 target/
 **/target/
-src-tauri/gen/schemas/linux-schema.json
+src-tauri/gen/schemas/
 public/wasm/
 plugins/figma/wasm/
 *.dmg

@@ -1555,7 +1555,10 @@ fn attempt_key(
         "{}:{}:{}:{}:{}",
         region.x, region.y, region.width, shape, op
     ));
-    format!("{:x}", h.finalize())
+    h.finalize()
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect()
 }
 fn failed_before(key: &str) -> bool {
     FAILED_ATTEMPTS

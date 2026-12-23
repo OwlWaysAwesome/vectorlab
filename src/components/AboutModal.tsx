@@ -1,3 +1,4 @@
+import { isTauri } from "@tauri-apps/api/core";
 import { ShieldCheck, Cpu, X, Layers } from "lucide-react";
 
 interface AboutModalProps {
@@ -8,6 +9,8 @@ interface AboutModalProps {
 export function AboutModal({ isOpen, onClose }: AboutModalProps) {
   if (!isOpen) return null;
 
+  const runtimeLabel = isTauri() ? "Local Desktop Engine" : "Local WebAssembly Engine";
+
   return (
     <div className="modal-backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-labelledby="about-title">
       <div className="modal-card" onClick={(e) => e.stopPropagation()}>
@@ -16,7 +19,7 @@ export function AboutModal({ isOpen, onClose }: AboutModalProps) {
             <div className="brand-mark" aria-hidden="true"><span /></div>
             <div>
               <h2 id="about-title">VectorLab</h2>
-              <span className="modal-version">Version 1.0.0 · Local Desktop Engine</span>
+              <span className="modal-version">Version 1.0.0 · {runtimeLabel}</span>
             </div>
           </div>
           <button className="icon-button" aria-label="Close" onClick={onClose}>
@@ -46,13 +49,13 @@ export function AboutModal({ isOpen, onClose }: AboutModalProps) {
               <Layers size={18} className="feature-icon" />
               <div>
                 <strong>Production Quality</strong>
-                <span>Semantic circle, rect, polygon, and stroke extraction with subpixel fidelity.</span>
+                <span>Semantic primitives, strokes, linear/radial gradients, interactive cleanup, and SVG/PDF/EPS/DXF export.</span>
               </div>
             </div>
           </div>
         </div>
         <div className="modal-footer">
-          <span className="modal-copyright">VectorLab V1 · Offline Desktop Application</span>
+          <span className="modal-copyright">VectorLab · Offline Vector Reconstruction</span>
           <button className="button button-primary" onClick={onClose}>Done</button>
         </div>
       </div>

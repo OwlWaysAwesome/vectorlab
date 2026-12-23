@@ -90,6 +90,7 @@ jobs:
           workspaces: |
             src-tauri
             crates/vectorlab-wasm
+            benchmarks/m16/evaluation
 
       - name: Install npm dependencies
         run: npm ci
@@ -104,10 +105,14 @@ jobs:
         run: npm run build
 
       - name: Check Rust formatting
-        run: cargo fmt --check --manifest-path src-tauri/Cargo.toml
+        run: |
+          cargo fmt --check --manifest-path src-tauri/Cargo.toml
+          cargo fmt --check --manifest-path crates/vectorlab-wasm/Cargo.toml
 
       - name: Check Rust compilation targets
-        run: cargo check --all-targets --manifest-path src-tauri/Cargo.toml
+        run: |
+          cargo check --all-targets --manifest-path src-tauri/Cargo.toml
+          cargo check --manifest-path benchmarks/m16/evaluation/Cargo.toml
 
       - name: Check WebAssembly core and bindings
         run: |
