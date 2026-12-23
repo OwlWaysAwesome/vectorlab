@@ -20,7 +20,7 @@ desktop = ["dep:tauri", "dep:tauri-plugin-dialog", "dep:tauri-build"]
 tauri-build = { version = "2", features = [], optional = true }
 
 [dependencies]
-base64 = "0.22"
+base64 = "0.23"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "bmp"] }
 resvg = { version = "0.48.1", default-features = false, features = ["text"] }
 roxmltree = "0.20"
