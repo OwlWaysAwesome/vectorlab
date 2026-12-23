@@ -1,16 +1,17 @@
 import { invoke, isTauri } from "@tauri-apps/api/core";
-import { save } from "@tauri-apps/plugin-dialog";
+import { open, save } from "@tauri-apps/plugin-dialog";
 import { useEffect, useRef, useState } from "react";
 import { AboutModal } from "./components/AboutModal";
 import { Inspector } from "./components/Inspector";
 import { ModeRail } from "./components/ModeRail";
 import { TopBar } from "./components/TopBar";
 import { Workspace } from "./components/Workspace";
-import type { InspectorMode, ProcessingMode, SourceImage, VectorizationOptions, VectorizationRequest, VectorizationResult } from "./types/vectorization";
+import type { BatchItem, InspectorMode, ProcessingMode, SourceImage, VectorizationOptions, VectorizationRequest, VectorizationResult } from "./types/vectorization";
 import { DEFAULT_OPTIONS } from "./types/vectorization";
-import { downloadSvg, validateVectorSvg } from "./utils/svg";
+import { bytesToBase64, downloadSvg, validateVectorSvg } from "./utils/svg";
 
 const ACCEPTED_TYPES = new Set(["image/png", "image/jpeg", "image/webp", "image/bmp"]);
+const SLIDER_DEBOUNCE_MS = 180;
 
 function readDimensions(url: string): Promise<{ width: number; height: number }> {
   return new Promise((resolve, reject) => {
@@ -23,6 +24,9 @@ function readDimensions(url: string): Promise<{ width: number; height: number }>
 
 function formatUserError(cause: unknown): string {
   const message = cause instanceof Error ? cause.message : String(cause);
+  if (/superseded by a newer request/i.test(message)) {
+    return "";
+  }
   if (/resvg|rendering invariant|tiny-skia/i.test(message)) {
     return "VectorLab couldn't process this image geometry. Try saving it as a standard PNG or JPEG and opening it again.";
   }
@@ -38,75 +42,180 @@ function formatUserError(cause: unknown): string {
   return message;
 }
 
+function isSupportedImageFile(file: File): boolean {
+  return ACCEPTED_TYPES.has(file.type) || /\.(png|jpe?g|webp|bmp)$/i.test(file.name);
+}
+
+async function decodeSourceImage(file: File): Promise<SourceImage> {
+  if (!isSupportedImageFile(file)) {
+    throw new Error("Choose a PNG, JPEG, WebP, or BMP image.");
+  }
+  if (file.size > 64 * 1024 * 1024) {
+    throw new Error("VectorLab accepts images up to 64 MB.");
+  }
+  const url = URL.createObjectURL(file);
+  try {
+    const [buffer, dimensions] = await Promise.all([file.arrayBuffer(), readDimensions(url)]);
+    return {
+      file,
+      url,
+      bytesBase64: bytesToBase64(new Uint8Array(buffer)),
+      ...dimensions,
+    };
+  } catch (cause) {
+    URL.revokeObjectURL(url);
+    throw cause;
+  }
+}
+
 export default function App() {
-  const [source, setSource] = useState<SourceImage | null>(null);
-  const [result, setResult] = useState<VectorizationResult | null>(null);
+  const [batchItems, setBatchItems] = useState<BatchItem[]>([]);
+  const [activeBatchId, setActiveBatchId] = useState<string | null>(null);
   const [options, setOptions] = useState<VectorizationOptions>(DEFAULT_OPTIONS);
   const [inspectorMode, setInspectorMode] = useState<InspectorMode>("artwork");
   const [zoomIndex, setZoomIndex] = useState(1);
   const [isAboutOpen, setIsAboutOpen] = useState(false);
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [globalError, setGlobalError] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const requestVersion = useRef(0);
+  const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const batchItemsRef = useRef<BatchItem[]>([]);
+  const optionsRef = useRef<VectorizationOptions>(options);
+
+  batchItemsRef.current = batchItems;
+  optionsRef.current = options;
+
+  const activeItem = batchItems.find((item) => item.id === activeBatchId) ?? batchItems[0] ?? null;
+  const source = activeItem?.source ?? null;
+  const result = activeItem?.result ?? null;
+  const isProcessing = activeItem?.status === "processing" || activeItem?.status === "queued";
+  const error = globalError ?? activeItem?.error ?? null;
 
   useEffect(() => {
     document.documentElement.classList.toggle("tauri", isTauri());
     return () => document.documentElement.classList.remove("tauri");
   }, []);
 
-  useEffect(() => () => { if (source) URL.revokeObjectURL(source.url); }, [source]);
+  useEffect(() => () => {
+    if (debounceTimer.current) clearTimeout(debounceTimer.current);
+    for (const item of batchItemsRef.current) {
+      URL.revokeObjectURL(item.source.url);
+    }
+  }, []);
 
-  const runVectorization = async (image: SourceImage, nextOptions: VectorizationOptions) => {
-    const version = ++requestVersion.current;
-    setIsProcessing(true);
-    setError(null);
+  const vectorizeSingleItem = async (
+    itemId: string,
+    image: SourceImage,
+    nextOptions: VectorizationOptions,
+    expectedVersion: number,
+  ) => {
+    setBatchItems((prev) => prev.map((item) => (
+      item.id === itemId ? { ...item, status: "processing", error: null } : item
+    )));
     try {
-      if (!isTauri()) throw new Error("The local Rust engine runs inside the VectorLab desktop app. Start it with npm run tauri dev.");
-      const request: VectorizationRequest = { filename: image.file.name, bytes: image.bytes, options: nextOptions };
+      if (!isTauri()) {
+        throw new Error("The local Rust engine runs inside the VectorLab desktop app. Start it with npm run tauri dev.");
+      }
+      const request: VectorizationRequest = {
+        filename: image.file.name,
+        bytesBase64: image.bytesBase64,
+        bytes: image.bytesBase64 ? undefined : image.bytes,
+        options: nextOptions,
+      };
       const nextResult = await invoke<VectorizationResult>("vectorize_image", { request });
       const validation = validateVectorSvg(nextResult.svg);
       if (!validation.valid) throw new Error(`Unsafe SVG rejected: ${validation.reason}`);
-      if (version === requestVersion.current) setResult(nextResult);
+      if (expectedVersion !== requestVersion.current) return;
+      setBatchItems((prev) => prev.map((item) => (
+        item.id === itemId ? { ...item, result: nextResult, status: "done", error: null } : item
+      )));
     } catch (cause) {
-      if (version === requestVersion.current) setError(formatUserError(cause));
-    } finally {
-      if (version === requestVersion.current) setIsProcessing(false);
+      if (expectedVersion !== requestVersion.current) return;
+      const formatted = formatUserError(cause);
+      if (!formatted) return;
+      setBatchItems((prev) => prev.map((item) => (
+        item.id === itemId ? { ...item, status: "error", error: formatted } : item
+      )));
     }
   };
 
-  const loadFile = async (file: File) => {
-    if (!ACCEPTED_TYPES.has(file.type) && !/\.(png|jpe?g|webp|bmp)$/i.test(file.name)) {
-      setError("Choose a PNG, JPEG, WebP, or BMP image.");
+  const runItemNow = (item: BatchItem, nextOptions: VectorizationOptions) => {
+    if (debounceTimer.current) {
+      clearTimeout(debounceTimer.current);
+      debounceTimer.current = null;
+    }
+    const version = ++requestVersion.current;
+    setGlobalError(null);
+    void vectorizeSingleItem(item.id, item.source, nextOptions, version);
+  };
+
+  const loadFiles = async (files: File[]) => {
+    if (files.length === 0) return;
+    if (debounceTimer.current) {
+      clearTimeout(debounceTimer.current);
+      debounceTimer.current = null;
+    }
+    setGlobalError(null);
+    const decoded: BatchItem[] = [];
+    const errors: string[] = [];
+    for (const file of files) {
+      try {
+        const image = await decodeSourceImage(file);
+        decoded.push({
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          source: image,
+          result: null,
+          status: "queued",
+          error: null,
+        });
+      } catch (cause) {
+        errors.push(`${file.name}: ${formatUserError(cause)}`);
+      }
+    }
+    if (decoded.length === 0) {
+      if (errors.length > 0) setGlobalError(errors[0]);
       return;
     }
-    if (file.size > 64 * 1024 * 1024) {
-      setError("VectorLab accepts images up to 64 MB.");
-      return;
+    if (errors.length > 0) {
+      setGlobalError(`Skipped ${errors.length} file(s): ${errors[0]}`);
     }
-    const url = URL.createObjectURL(file);
-    try {
-      const [buffer, dimensions] = await Promise.all([file.arrayBuffer(), readDimensions(url)]);
-      if (source) URL.revokeObjectURL(source.url);
-      const image = { file, url, bytes: Array.from(new Uint8Array(buffer)), ...dimensions };
-      setSource(image);
-      setResult(null);
-      await runVectorization(image, options);
-    } catch (cause) {
-      URL.revokeObjectURL(url);
-      setError(formatUserError(cause));
+
+    const replacingSingle = files.length === 1 && batchItemsRef.current.length <= 1;
+    if (replacingSingle) {
+      for (const old of batchItemsRef.current) {
+        URL.revokeObjectURL(old.source.url);
+      }
+      setBatchItems(decoded);
+    } else {
+      setBatchItems((prev) => [...prev, ...decoded]);
+    }
+    setActiveBatchId(decoded[0].id);
+
+    const version = ++requestVersion.current;
+    const currentOptions = optionsRef.current;
+    for (const item of decoded) {
+      if (version !== requestVersion.current) break;
+      await vectorizeSingleItem(item.id, item.source, currentOptions, version);
     }
   };
+
+  const loadFile = (file: File) => loadFiles([file]);
 
   const setProcessingMode = (mode: ProcessingMode) => {
     const next = { ...options, mode };
     setOptions(next);
-    if (source) void runVectorization(source, next);
+    if (activeItem) runItemNow(activeItem, next);
   };
 
   const updateOptions = (next: VectorizationOptions) => {
     setOptions(next);
-    if (source) void runVectorization(source, next);
+    if (!activeItem) return;
+    if (debounceTimer.current) clearTimeout(debounceTimer.current);
+    const targetItem = activeItem;
+    debounceTimer.current = setTimeout(() => {
+      debounceTimer.current = null;
+      runItemNow(targetItem, next);
+    }, SLIDER_DEBOUNCE_MS);
   };
 
   const copySvg = async () => {
@@ -114,14 +223,14 @@ export default function App() {
     try {
       await navigator.clipboard.writeText(result.svg);
     } catch {
-      setError("Failed to copy SVG to clipboard.");
+      setGlobalError("Failed to copy SVG to clipboard.");
     }
   };
 
   const exportSvg = async () => {
     if (!result || !source) return;
     const validation = validateVectorSvg(result.svg);
-    if (!validation.valid) { setError(validation.reason ?? "SVG validation failed"); return; }
+    if (!validation.valid) { setGlobalError(validation.reason ?? "SVG validation failed"); return; }
     if (!isTauri()) { downloadSvg(result.svg, source.file.name); return; }
     const path = await save({
       defaultPath: `${source.file.name.replace(/\.[^.]+$/, "")}.svg`,
@@ -130,13 +239,51 @@ export default function App() {
     if (path) await invoke("export_svg", { path, svg: result.svg });
   };
 
+  const exportAllSvgs = async () => {
+    const ready = batchItems.filter((item): item is BatchItem & { result: VectorizationResult } => (
+      item.status === "done" && item.result !== null && validateVectorSvg(item.result.svg).valid
+    ));
+    if (ready.length === 0) return;
+    if (!isTauri()) {
+      for (const item of ready) {
+        downloadSvg(item.result.svg, item.source.file.name);
+      }
+      return;
+    }
+    const selected = await open({ directory: true, multiple: false, title: "Choose folder to export SVGs" });
+    if (typeof selected !== "string" || !selected) return;
+    try {
+      await invoke("export_svg_batch", {
+        directory: selected,
+        items: ready.map((item) => ({ filename: item.source.file.name, svg: item.result.svg })),
+      });
+    } catch (cause) {
+      setGlobalError(formatUserError(cause));
+    }
+  };
+
+  const removeBatchItem = (id: string) => {
+    const removed = batchItems.find((item) => item.id === id);
+    if (removed) URL.revokeObjectURL(removed.source.url);
+    const remaining = batchItems.filter((item) => item.id !== id);
+    setBatchItems(remaining);
+    if (activeBatchId === id) {
+      setActiveBatchId(remaining[0]?.id ?? null);
+    }
+  };
+
   const reset = () => {
+    if (debounceTimer.current) {
+      clearTimeout(debounceTimer.current);
+      debounceTimer.current = null;
+    }
     requestVersion.current++;
-    if (source) URL.revokeObjectURL(source.url);
-    setSource(null);
-    setResult(null);
-    setError(null);
-    setIsProcessing(false);
+    for (const item of batchItems) {
+      URL.revokeObjectURL(item.source.url);
+    }
+    setBatchItems([]);
+    setActiveBatchId(null);
+    setGlobalError(null);
   };
 
   // Keyboard shortcuts (⌘O, ⌘E, ⌘C, ⌘+, ⌘-, ⌘0)
@@ -164,7 +311,7 @@ export default function App() {
         setZoomIndex((z) => Math.max(0, z - 1));
       } else if (e.key === "0") {
         e.preventDefault();
-        setZoomIndex(0);
+        setZoomIndex(1);
       }
     };
 
@@ -172,13 +319,37 @@ export default function App() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [result, isProcessing, source]);
 
+  // Clipboard paste (⌘V / Ctrl+V) for screenshots and copied images
+  useEffect(() => {
+    const handlePaste = (e: ClipboardEvent) => {
+      const items = Array.from(e.clipboardData?.items ?? []);
+      const files: File[] = [];
+      for (const item of items) {
+        if (item.kind === "file" && item.type.startsWith("image/")) {
+          const blob = item.getAsFile();
+          if (blob) {
+            const ext = blob.type.split("/")[1]?.replace("jpeg", "jpg") || "png";
+            const named = blob.name ? blob : new File([blob], `pasted-image.${ext}`, { type: blob.type });
+            files.push(named);
+          }
+        }
+      }
+      if (files.length > 0) {
+        e.preventDefault();
+        void loadFiles(files);
+      }
+    };
+    window.addEventListener("paste", handlePaste);
+    return () => window.removeEventListener("paste", handlePaste);
+  }, []);
+
   // Window drag/drop prevention to avoid accidental webview navigation
   useEffect(() => {
     const handleDragOver = (e: DragEvent) => e.preventDefault();
     const handleDrop = (e: DragEvent) => {
       e.preventDefault();
-      const file = e.dataTransfer?.files?.[0];
-      if (file) void loadFile(file);
+      const files = Array.from(e.dataTransfer?.files ?? []);
+      if (files.length > 0) void loadFiles(files);
     };
     window.addEventListener("dragover", handleDragOver);
     window.addEventListener("drop", handleDrop);
@@ -186,16 +357,21 @@ export default function App() {
       window.removeEventListener("dragover", handleDragOver);
       window.removeEventListener("drop", handleDrop);
     };
-  }, [options]);
+  }, []);
 
   return (
     <div className="app-shell">
       <input
         ref={fileInput}
         hidden
+        multiple
         type="file"
         accept=".png,.jpg,.jpeg,.webp,.bmp,image/png,image/jpeg,image/webp,image/bmp"
-        onChange={(e) => { const file = e.target.files?.[0]; if (file) void loadFile(file); e.target.value = ""; }}
+        onChange={(e) => {
+          const files = Array.from(e.target.files ?? []);
+          if (files.length > 0) void loadFiles(files);
+          e.target.value = "";
+        }}
       />
       <TopBar
         mode={options.mode}
@@ -203,7 +379,12 @@ export default function App() {
         isProcessing={isProcessing}
         onModeChange={setProcessingMode}
         onOpen={() => fileInput.current?.click()}
-        onRefine={() => source && runVectorization(source, { ...options, mode: "maxPrecision" })}
+        onRefine={() => {
+          if (!activeItem) return;
+          const next: VectorizationOptions = { ...options, mode: "maxPrecision" };
+          setOptions(next);
+          runItemNow(activeItem, next);
+        }}
         onCopySvg={copySvg}
         onExport={() => void exportSvg()}
         onReset={reset}
@@ -221,8 +402,17 @@ export default function App() {
           error={error}
           onOpen={() => fileInput.current?.click()}
           onFile={(file) => void loadFile(file)}
+          onFiles={(files) => void loadFiles(files)}
           zoomIndex={zoomIndex}
           onZoomChange={setZoomIndex}
+          batchItems={batchItems}
+          activeBatchId={activeItem?.id ?? null}
+          onSelectBatchItem={(id) => {
+            setActiveBatchId(id);
+            setGlobalError(null);
+          }}
+          onRemoveBatchItem={removeBatchItem}
+          onExportAll={() => void exportAllSvgs()}
         />
         <Inspector
           options={options}

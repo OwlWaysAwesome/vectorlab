@@ -95,36 +95,52 @@ npm run tauri dev
 
 ## Usage
 
-1. **Open Image**: Drop or select a raster file (PNG, JPEG, WebP, BMP).
+1. **Open Image(s)**: Drop one or more raster files (PNG, JPEG, WebP, BMP), click **Choose Image(s)**, or paste directly from clipboard (**⌘V / Ctrl+V**).
 2. **Select Mode**: Balanced mode is recommended for general use.
-3. **Compare**: Use the split comparison slider or Difference view to inspect vector fidelity.
-4. **Export**: Export clean SVG to disk or copy directly to your clipboard.
+3. **Inspect & Compare**: Use the split comparison slider, **Paths** wireframe view, **Nodes** handle overlay, **Regions** boundary overlay, **Geometry** primitive badges, or **Difference** view. Hold **Space + drag** (or toggle the Hand tool) to pan zoomed artwork.
+4. **Export**: Export a single SVG, batch-export all queued SVGs to a folder, or copy SVG directly to your clipboard.
 
 ### Keyboard Shortcuts
 
 | Shortcut | Action |
 | :--- | :--- |
-| **⌘O** | Open image |
-| **⌘E** | Export SVG |
-| **⌘C** | Copy SVG to clipboard |
-| **⌘+** / **⌘=** | Zoom in |
-| **⌘-** | Zoom out |
-| **⌘0** | Fit artwork to view |
+| **⌘O / Ctrl+O** | Open image(s) |
+| **⌘V / Ctrl+V** | Paste image from clipboard |
+| **⌘E / Ctrl+E** | Export SVG |
+| **⌘C / Ctrl+C** | Copy SVG to clipboard |
+| **⌘+ / Ctrl+=** | Zoom in |
+| **⌘- / Ctrl-** | Zoom out |
+| **⌘0 / Ctrl+0** | Reset zoom |
+| **Space + Drag** | Pan canvas |
+
+---
+
+## Headless CLI (`vectorlab-cli`)
+
+VectorLab includes a standalone CLI binary for single-file and batch folder conversion:
+
+```bash
+# Convert a single image
+cargo run --release --manifest-path src-tauri/Cargo.toml --bin vectorlab-cli -- logo.png -o logo.svg
+
+# Batch-convert a folder of icons recursively with JSON output
+cargo run --release --manifest-path src-tauri/Cargo.toml --bin vectorlab-cli -- ./icons --out-dir ./svgs --recursive --mode balanced --json
+```
+
+Run `vectorlab-cli --help` for all options (`--mode`, `--preset`, `--background`, `--symmetry`, `--color-precision`, `--overwrite`, `--json`).
 
 ---
 
 ## Production Build
 
-To build the native macOS desktop application:
+To build the native desktop application (macOS, Windows, or Linux):
 
 ```bash
-# Package native macOS .app and .dmg
+# Package native desktop installers
 npx tauri build
 ```
 
-The resulting release packages appear in:
-- App bundle: `src-tauri/target/release/bundle/macos/VectorLab.app`
-- Disk image: `src-tauri/target/release/bundle/dmg/VectorLab_1.0.0_aarch64.dmg`
+Tagging a release (`v*.*.*`) triggers [`.github/workflows/release.yml`](.github/workflows/release.yml) to build draft cross-platform desktop installers and `vectorlab-cli` archives.
 
 ---
 

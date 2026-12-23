@@ -16,7 +16,7 @@ export function AboutModal({ isOpen, onClose }: AboutModalProps) {
             <div className="brand-mark" aria-hidden="true"><span /></div>
             <div>
               <h2 id="about-title">VectorLab</h2>
-              <span className="modal-version">Version 1.0.0 (Apple Silicon arm64)</span>
+              <span className="modal-version">Version 1.0.0 · Local Desktop Engine</span>
             </div>
           </div>
           <button className="icon-button" aria-label="Close" onClick={onClose}>
@@ -32,7 +32,7 @@ export function AboutModal({ isOpen, onClose }: AboutModalProps) {
               <ShieldCheck size={18} className="feature-icon" />
               <div>
                 <strong>Offline by Design</strong>
-                <span>Runs entirely on your Mac. No network calls, telemetry, or cloud dependencies.</span>
+                <span>Runs entirely on your device. No network calls, telemetry, or cloud dependencies.</span>
               </div>
             </div>
             <div className="modal-feature">
@@ -52,7 +52,7 @@ export function AboutModal({ isOpen, onClose }: AboutModalProps) {
           </div>
         </div>
         <div className="modal-footer">
-          <span className="modal-copyright">VectorLab V1 · Native macOS Application</span>
+          <span className="modal-copyright">VectorLab V1 · Offline Desktop Application</span>
           <button className="button button-primary" onClick={onClose}>Done</button>
         </div>
       </div>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validateVectorSvg } from "./svg";
+import { bytesToBase64, toRegionsSvg, toWireframeSvg, validateVectorSvg } from "./svg";
 
 describe("validateVectorSvg", () => {
   it("accepts genuine vector geometry", () => {
@@ -21,6 +21,13 @@ describe("validateVectorSvg", () => {
     expect(validateVectorSvg('<svg><foreignObject><div/></foreignObject><path d="M0 0"/></svg>').valid).toBe(false);
     expect(validateVectorSvg('<svg onload="alert(1)"><path d="M0 0"/></svg>').valid).toBe(false);
     expect(validateVectorSvg('<svg><a href="javascript:alert(1)"><path d="M0 0"/></a></svg>').valid).toBe(false);
+  });
+
+  it("encodes binary payloads and generates wireframe/regions SVGs cleanly", () => {
+    expect(bytesToBase64(new Uint8Array([72, 105]))).toBe("SGk=");
+    const sample = '<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0L10 10"/></svg>';
+    expect(toWireframeSvg(sample)).toContain("fill:none!important");
+    expect(toRegionsSvg(sample)).toContain("stroke:#ffd166!important");
   });
 });
 
