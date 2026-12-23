@@ -85,7 +85,7 @@ Currently tested:
 ### Clone & Run
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/vectorlab.git
+git clone https://github.com/OwlWaysAwesome/vectorlab.git
 cd vectorlab
 npm install
 npm run tauri dev
