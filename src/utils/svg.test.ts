@@ -15,5 +15,12 @@ describe("validateVectorSvg", () => {
     const result = validateVectorSvg('<svg><mask><use href="data:image/png;base64,AAAA"/></mask><path d="M0 0"/></svg>');
     expect(result.valid).toBe(false);
   });
+
+  it("rejects active SVG elements, inline event handlers, and scriptable URIs", () => {
+    expect(validateVectorSvg('<svg><script>alert(1)</script><path d="M0 0"/></svg>').valid).toBe(false);
+    expect(validateVectorSvg('<svg><foreignObject><div/></foreignObject><path d="M0 0"/></svg>').valid).toBe(false);
+    expect(validateVectorSvg('<svg onload="alert(1)"><path d="M0 0"/></svg>').valid).toBe(false);
+    expect(validateVectorSvg('<svg><a href="javascript:alert(1)"><path d="M0 0"/></a></svg>').valid).toBe(false);
+  });
 });
 

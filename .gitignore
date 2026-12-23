@@ -5,6 +5,7 @@ node_modules/
 dist/
 target/
 **/target/
+src-tauri/gen/schemas/linux-schema.json
 *.dmg
 *.app
 *.tar

@@ -1,3 +1,20 @@
+const FORBIDDEN_ELEMENTS: &[&str] = &[
+    "image",
+    "script",
+    "foreignobject",
+    "iframe",
+    "object",
+    "embed",
+];
+
+fn normalize_uri_scheme(value: &str) -> String {
+    value
+        .chars()
+        .filter(|ch| !ch.is_ascii_whitespace() && !ch.is_ascii_control())
+        .map(|ch| ch.to_ascii_lowercase())
+        .collect()
+}
+
 pub fn validate_svg(svg: &str) -> Result<(), String> {
     let document =
         roxmltree::Document::parse(svg).map_err(|error| format!("Invalid SVG XML: {error}"))?;
@@ -12,7 +29,23 @@ pub fn validate_svg(svg: &str) -> Result<(), String> {
         if name.eq_ignore_ascii_case("image") {
             return Err("Raster <image> elements are forbidden".into());
         }
+        if FORBIDDEN_ELEMENTS
+            .iter()
+            .any(|forbidden| name.eq_ignore_ascii_case(forbidden))
+        {
+            return Err(format!(
+                "Active or embedded <{name}> elements are forbidden"
+            ));
+        }
         for attribute in node.attributes() {
+            let attr_name = attribute.name();
+            if attr_name.len() > 2 && attr_name[..2].eq_ignore_ascii_case("on") {
+                return Err(format!("Inline event handler '{attr_name}' is forbidden"));
+            }
+            let normalized = normalize_uri_scheme(attribute.value());
+            if normalized.starts_with("javascript:") || normalized.starts_with("vbscript:") {
+                return Err("Scriptable URI schemes are forbidden".into());
+            }
             let value = attribute.value().trim().to_ascii_lowercase();
             if value.starts_with("data:image/")
                 || value.contains(";base64,") && value.contains("image/")
@@ -56,5 +89,29 @@ mod tests {
     #[test]
     fn rejects_masked_data_uris() {
         assert!(validate_svg(r#"<svg xmlns="http://www.w3.org/2000/svg"><mask><use href="data:image/png;base64,AAAA"/></mask><path d="M0 0"/></svg>"#).is_err());
+    }
+
+    #[test]
+    fn rejects_script_and_foreign_object_elements() {
+        assert!(validate_svg(
+            r#"<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script><path d="M0 0L1 1"/></svg>"#
+        )
+        .is_err());
+        assert!(validate_svg(
+            r#"<svg xmlns="http://www.w3.org/2000/svg"><foreignObject><div/></foreignObject><path d="M0 0L1 1"/></svg>"#
+        )
+        .is_err());
+    }
+
+    #[test]
+    fn rejects_inline_event_handlers_and_script_uris() {
+        assert!(validate_svg(
+            r#"<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"><path d="M0 0L1 1"/></svg>"#
+        )
+        .is_err());
+        assert!(validate_svg(
+            r#"<svg xmlns="http://www.w3.org/2000/svg"><a href="javascript:alert(1)"><path d="M0 0L1 1"/></a></svg>"#
+        )
+        .is_err());
     }
 }

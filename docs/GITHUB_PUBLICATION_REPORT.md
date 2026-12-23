@@ -65,7 +65,7 @@ Restricted according to the Commons Clause definition of Sell
 
 - **Personal Path Scan**: Scanned all staged content for absolute user directories (`/Users/`, `C:\Users\`).
 - **Findings & Remediation**:
-  - `benchmarks/m16/manifest.json`: Removed absolute `/Users/rudrakshsaini/My own vectorizer.ai/` prefixes, replacing them with relative paths.
+  - `benchmarks/m16/manifest.json`: Removed absolute `/Users/<username>/<local-workspace>/` prefixes, replacing them with relative paths.
   - `benchmarks/m16/evaluation/analyze.py`: Updated path resolution to resolve relative `referenceSvg` paths against the repository root.
   - `README.md`: Replaced local `file:///` URLs with relative markdown links.
 - **Final Result**: **0 personal paths in staged files (PASS)**.
